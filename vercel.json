@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/addmode", "destination": "/index.html" },
+    { "source": "/addmode/", "destination": "/index.html" }
+  ]
+}
