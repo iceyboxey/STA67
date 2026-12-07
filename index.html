@@ -72,6 +72,93 @@
   .credit { font-size: 10.5px; line-height: 1.55; color: #7d8890; text-align: center; }
   @media (max-width: 480px) { .panel { padding: 20px; border-radius: 24px; } .panel h1 { font-size: 38px; } }
 
+
+  /* ===== majestic fullscreen menu ===== */
+  #panel-wrap { padding: 0; align-items: stretch; justify-content: stretch; overflow: hidden; background: #07090d; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  #panel-wrap::before { content: ""; position: absolute; inset: -20%; background: radial-gradient(40% 35% at 20% 25%, rgba(190,30,45,.55), transparent 70%), radial-gradient(35% 40% at 80% 20%, rgba(242,170,40,.30), transparent 70%), radial-gradient(45% 45% at 55% 85%, rgba(40,80,170,.35), transparent 70%); animation: mdrift 22s ease-in-out infinite alternate; }
+  @keyframes mdrift { 0% { transform: translate3d(-3%, -2%, 0) scale(1); } 100% { transform: translate3d(4%, 3%, 0) scale(1.12); } }
+  #menufx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .beams { position: absolute; left: 50%; top: -30%; width: 160vmax; height: 160vmax; margin-left: -80vmax; background: conic-gradient(from 0deg, transparent 0 8%, rgba(255,214,120,.10) 10%, transparent 13% 30%, rgba(255,120,120,.08) 33%, transparent 36% 55%, rgba(255,214,120,.10) 58%, transparent 61% 80%, rgba(140,180,255,.08) 83%, transparent 86%); animation: mspin 90s linear infinite; -webkit-mask-image: radial-gradient(closest-side, #000 0, transparent 70%); mask-image: radial-gradient(closest-side, #000 0, transparent 70%); pointer-events: none; }
+  @keyframes mspin { to { transform: rotate(360deg); } }
+  .panel.menu { position: relative; width: 100%; max-width: none; height: 100%; max-height: none; border: 0; border-radius: 0; box-shadow: none; background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; padding: calc(18px + env(safe-area-inset-top, 0px)) max(28px, env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) max(28px, env(safe-area-inset-left, 0px)); display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(300px, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "head head" "left right" "foot foot"; gap: 16px 28px; overflow-y: auto; }
+  .panel.menu > * { flex-shrink: initial; min-width: 0; }
+  .mhead { grid-area: head; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .mhead h1 { font-size: clamp(48px, 8vw, 92px); letter-spacing: .03em; display: flex; justify-content: center; animation: mfloat 6s ease-in-out infinite; text-shadow: none; }
+  @keyframes mfloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+  .mhead h1 .ch { display: inline-block; opacity: 0; transform: translateY(40px) scale(.7); filter: blur(10px); animation: mletter .9s cubic-bezier(.2,.9,.2,1) forwards; background: linear-gradient(100deg, #fff 0 40%, #ffe9a8 50%, #fff 60% 100%); background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 6px 26px rgba(242,194,48,.35)); }
+  .mhead h1 b.ch { background-image: linear-gradient(100deg, #f2c230 0 40%, #fff3b8 50%, #f2c230 60% 100%); }
+  .mhead h1 .ch:nth-child(1) { animation-delay: .1s, 1.6s; } .mhead h1 .ch:nth-child(2) { animation-delay: .2s, 1.6s; } .mhead h1 .ch:nth-child(3) { animation-delay: .3s, 1.6s; } .mhead h1 .ch:nth-child(5) { animation-delay: .5s, 1.6s; } .mhead h1 .ch:nth-child(6) { animation-delay: .6s, 1.6s; }
+  .mhead h1 .ch { animation-name: mletter, mshine; animation-duration: .9s, 5s; animation-iteration-count: 1, infinite; animation-fill-mode: forwards, none; animation-timing-function: cubic-bezier(.2,.9,.2,1), linear; }
+  .mhead h1 .ch.sp { width: .3em; }
+  @keyframes mletter { to { opacity: 1; transform: none; filter: drop-shadow(0 6px 26px rgba(242,194,48,.35)); } }
+  @keyframes mshine { 0% { background-position: 120% 0; } 60%, 100% { background-position: -120% 0; } }
+  .mhead .xmas { font: 900 clamp(16px, 2.6vw, 26px)/1 var(--font-display, sans-serif); letter-spacing: 4px; background: linear-gradient(180deg, #ff7a6a, #e01420); -webkit-background-clip: text; background-clip: text; color: transparent; animation: mglow 2.4s ease-in-out infinite alternate, mfade 1s .9s both; }
+  @keyframes mglow { from { filter: drop-shadow(0 0 4px rgba(255,30,30,.35)); } to { filter: drop-shadow(0 0 16px rgba(255,60,60,.85)); } }
+  @keyframes mfade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .mhead .sub { font-size: clamp(10px, 1.4vw, 13px); animation: mfade 1s 1.1s both; }
+  #netbox { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 6px; animation: mfade 1s 1.2s both; }
+  .mhead #netbox input { width: min(300px, 80vw); flex: 0 0 auto; text-align: center; font: 700 16px var(--font-display, sans-serif); padding: 10px 18px; border-radius: 999px; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.08); color: var(--fg); outline: none; transition: border-color .2s, box-shadow .2s; }
+  .mhead #netbox input:focus { border-color: var(--signal); box-shadow: 0 0 0 3px rgba(242,194,48,.22), 0 0 24px rgba(242,194,48,.2); }
+  #netstat { font: 600 11px var(--font-mono); color: var(--muted); }
+  .mleft { grid-area: left; display: flex; flex-direction: column; gap: 10px; min-height: 0; animation: mslide 1s .5s cubic-bezier(.2,.9,.2,1) both; }
+  .mright { grid-area: right; display: flex; flex-direction: column; gap: 12px; min-height: 0; animation: mslide 1s .7s cubic-bezier(.2,.9,.2,1) both; }
+  @keyframes mslide { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
+  .mplay { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  .mplay #play { position: relative; overflow: hidden; width: min(340px, 100%); height: 74px; font-size: 30px; letter-spacing: .22em; border-radius: 999px; padding: 0 24px; animation: mpulse 2.2s ease-in-out infinite; }
+  .mplay #play::after { content: ""; position: absolute; top: -20%; bottom: -20%; width: 40%; left: -60%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.65), transparent); transform: skewX(-20deg); animation: mshineb 3.4s ease-in-out infinite; }
+  .mplay #play:disabled { animation: none; }
+  .mplay #play:disabled::after { animation: none; }
+  .mplay #play:hover:not(:disabled) { transform: scale(1.05); }
+  @keyframes mpulse { 0%, 100% { box-shadow: 0 8px 26px rgba(242,169,31,.35), 0 0 0 0 rgba(255,214,80,.5), inset 0 1px 0 rgba(255,255,255,.45); } 50% { box-shadow: 0 8px 34px rgba(242,169,31,.55), 0 0 0 16px rgba(255,214,80,0), inset 0 1px 0 rgba(255,255,255,.45); } }
+  @keyframes mshineb { 0% { left: -60%; } 55%, 100% { left: 130%; } }
+  .mplay #vrbtn { height: 74px; border-radius: 999px; padding: 0 24px; }
+  #status { text-align: center; font-size: 11px; min-height: 1.2em; }
+  .card { background: linear-gradient(160deg, rgba(40,46,56,.62), rgba(18,22,28,.72)); border: 1px solid rgba(255,255,255,.12); border-radius: 22px; box-shadow: 0 20px 60px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.08); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); padding: 14px 16px; transition: transform .25s ease, border-color .25s ease; }
+  .card:hover { border-color: rgba(255,255,255,.22); }
+  .card h2 { margin: 0 0 10px; font: 800 16px var(--font-display, sans-serif); letter-spacing: .1em; text-transform: uppercase; color: var(--signal); text-align: center; }
+  .tabs { display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; padding: 10px 14px 14px; }
+  .tabbar { display: flex; gap: 6px; margin-bottom: 10px; }
+  .tab { flex: 1; font: 700 13px var(--font-display, sans-serif); letter-spacing: .06em; text-transform: uppercase; padding: 9px 6px; border-radius: 12px; border: 0; background: transparent; color: var(--muted); cursor: pointer; transition: background .2s, color .2s; }
+  .tab:hover { color: var(--fg); } .tab.on { background: rgba(242,194,48,.16); color: var(--signal); }
+  .tabbody { overflow-y: auto; min-height: 0; flex: 1 1 auto; padding-right: 4px; animation: mfade .35s both; }
+  .tabbody[hidden] { display: none; }
+  .srow { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 12px; padding: 8px 4px; border-bottom: 1px solid rgba(255,255,255,.06); font: 600 14px var(--font-display, sans-serif); }
+  .srow label { color: #dfe6ea; }
+  .srow output { font: 700 12px var(--font-mono); color: var(--signal); min-width: 40px; text-align: right; }
+  .srow input[type=range] { grid-column: 1 / 2; width: 100%; accent-color: #f2c230; }
+  .srow:has(input[type=range]) { grid-template-columns: 1fr auto; } .srow:has(input[type=range]) label { grid-column: 1 / 3; }
+  .srow:has(input[type=range]) input { grid-column: 1; } .srow:has(input[type=range]) output { grid-column: 2; }
+  .btn.sm { padding: 7px 14px; font-size: 12.5px; min-width: 130px; }
+  @media (max-width: 520px) { .srow:has(.seg) { grid-template-columns: 1fr; } .seg { display: flex; } .seg button { flex: 1; padding: 7px 4px; } }
+  .seg { display: inline-flex; border-radius: 999px; background: rgba(255,255,255,.06); padding: 3px; gap: 2px; }
+  .seg button { font: 700 12px var(--font-display, sans-serif); padding: 6px 11px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); cursor: pointer; transition: background .2s, color .2s; }
+  .seg button.on { background: var(--signal); color: #1a1500; }
+  .plain { margin: 0 0 10px; text-align: left; }
+  .news { margin: 0; padding-left: 18px; color: #cfd7dc; font-size: 13.5px; line-height: 1.55; display: flex; flex-direction: column; gap: 8px; }
+  .news b { color: var(--signal); }
+  .mlb { display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; }
+  #lblist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; overflow-y: auto; min-height: 0; }
+  #lblist li { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 14px; background: rgba(255,255,255,.05); font: 600 14.5px var(--font-display, sans-serif); animation: mrow .5s cubic-bezier(.2,.9,.2,1) both; transition: transform .2s, background .2s; }
+  #lblist li:hover { transform: translateX(4px); background: rgba(255,255,255,.09); }
+  #lblist li:nth-child(2) { animation-delay: .06s; } #lblist li:nth-child(3) { animation-delay: .12s; } #lblist li:nth-child(4) { animation-delay: .18s; } #lblist li:nth-child(5) { animation-delay: .24s; } #lblist li:nth-child(n+6) { animation-delay: .3s; }
+  @keyframes mrow { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: none; } }
+  #lblist li .rk { font: 800 13px var(--font-mono); color: var(--muted); text-align: center; }
+  #lblist li:nth-child(1) { background: linear-gradient(90deg, rgba(255,216,77,.22), rgba(255,255,255,.05)); } #lblist li:nth-child(1) .rk { color: #ffd84d; } #lblist li:nth-child(2) .rk { color: #d5dbe0; } #lblist li:nth-child(3) .rk { color: #d9915a; }
+  #lblist li .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #lblist li .cs { font: 700 13px var(--font-mono); color: #7ee08a; }
+  #lblist li.me { background: rgba(242,194,48,.16); border: 1px solid rgba(242,194,48,.45); }
+  #lblist li.lbempty { display: block; text-align: center; color: var(--muted); font-weight: 500; }
+  #lbnote { margin-top: 8px; font: 500 11px var(--font-mono); color: var(--muted); text-align: center; }
+  .sgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .sgrid div { background: rgba(255,255,255,.05); border-radius: 14px; padding: 9px 12px; display: flex; flex-direction: column; gap: 2px; }
+  .sgrid span { font: 800 19px var(--font-mono); color: #fff; } .sgrid small, .mtip small { font: 600 10px var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  #st-cash, #st-earn { color: #7ee08a; }
+  .mtip { display: flex; flex-direction: column; gap: 4px; } #tiptext { font-size: 13.5px; line-height: 1.5; color: #dfe6ea; animation: mfade .6s both; }
+  .mfoot { grid-area: foot; display: flex; flex-direction: column; gap: 4px; align-items: center; }
+  .mfoot .credit, .mfoot p { margin: 0; }
+  @media (max-width: 820px) { .panel.menu { grid-template-columns: 1fr; grid-template-rows: auto; grid-template-areas: "head" "left" "right" "foot"; } .mleft, .mright { min-height: auto; } .tabbody { max-height: 50vh; } #lblist { max-height: 34vh; } }
+  @media (prefers-reduced-motion: reduce) { #panel-wrap *, #panel-wrap::before, .beams { animation: none !important; } .mhead h1 .ch { opacity: 1; transform: none; filter: none; } }
+
   /* lock picking */
   #lockwrap { position: fixed; inset: 0; z-index: 8; display: flex; align-items: center; justify-content: center; padding: 12px; background: rgba(10,12,14,.74); }
   #lockwrap[hidden] { display: none; }
@@ -240,14 +327,44 @@
 </div>
 
 <div id="panel-wrap">
-  <div class="panel" role="dialog" aria-label="STA 67 menu">
-    <h1>STA <b>67</b></h1>
-    <div style="font: 900 40px/1 var(--font-display, sans-serif); text-align: center; letter-spacing: 3px; margin: -4px 0 0; background: linear-gradient(180deg, #ff6a5a, #e01420); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 14px rgba(255,30,30,.5));">CHRISTMAS!</div>
-    <div class="sub">Sigma Theft Auto 67</div>
-    <div class="sub" style="font-size:11px;opacity:.7;margin-top:-6px">icey made this btw</div>
-    <p>An endless city. House doors are locked: pick a lock once and that house stays open. Find cash on the floor inside.</p>
-    <div id="netbox"><input id="pname" type="text" maxlength="16" placeholder="Your name" autocomplete="off"><span id="netstat">Offline</span></div>
-    <dl class="keys only-desktop">
+  <canvas id="menufx" aria-hidden="true"></canvas>
+  <div class="beams" aria-hidden="true"></div>
+  <div class="panel menu" role="dialog" aria-label="STA 67 menu">
+    <header class="mhead">
+      <h1 aria-label="STA 67"><span class="ch">S</span><span class="ch">T</span><span class="ch">A</span><span class="ch sp"> </span><b class="ch">6</b><b class="ch">7</b></h1>
+      <div class="xmas">CHRISTMAS!</div>
+      <div class="sub">Sigma Theft Auto 67</div>
+      <div id="netbox"><input id="pname" type="text" maxlength="16" placeholder="Your username" autocomplete="off"><span id="netstat">Offline</span></div>
+    </header>
+    <div class="mleft">
+      <div class="mplay">
+        <button class="btn primary" id="play" type="button" disabled>Loading&hellip;</button>
+        <button class="btn" id="vrbtn" type="button" hidden disabled>Enter VR</button>
+      </div>
+      <div id="status">Loading city assets&hellip;</div>
+      <section class="card tabs">
+        <nav class="tabbar" role="tablist">
+          <button class="tab on" data-tab="set" type="button">Settings</button>
+          <button class="tab" data-tab="ctl" type="button">Controls</button>
+          <button class="tab" data-tab="new" type="button">What&rsquo;s new</button>
+        </nav>
+        <div class="tabbody" id="tab-set">
+          <div class="srow"><label>Camera</label><button class="btn sm" id="camtoggle" type="button">Camera: Third person</button></div>
+          <div class="srow"><label>Graphics</label><button class="btn sm" id="fxbtn" type="button">Graphics: High</button></div>
+          <div class="srow"><label>Potato mode</label><button class="btn sm" id="potatobtn" type="button">Potato mode: Off</button></div>
+          <div class="srow"><label>Sound</label><button class="btn sm" id="sndbtn" type="button">Sound: On</button></div>
+          <div class="srow"><label for="set-vol">Volume</label><input type="range" id="set-vol" min="0" max="100" step="1"><output id="o-vol"></output></div>
+          <div class="srow"><label for="set-sens">Look sensitivity</label><input type="range" id="set-sens" min="30" max="250" step="5"><output id="o-sens"></output></div>
+          <div class="srow"><label for="set-fov">Field of view</label><input type="range" id="set-fov" min="50" max="100" step="1"><output id="o-fov"></output></div>
+          <div class="srow"><label>Time of day</label><div class="seg" id="set-tod"><button type="button" data-v="cycle">Cycle</button><button type="button" data-v="day">Always day</button><button type="button" data-v="night">Always night</button></div></div>
+          <div class="srow"><label>Invert look Y</label><button class="btn sm" id="set-inv" type="button">Off</button></div>
+          <div class="srow"><label>Lens flare</label><button class="btn sm" id="set-flare" type="button">On</button></div>
+          <div class="srow"><label>Shadows</label><button class="btn sm" id="set-shad" type="button">On</button></div>
+          <div class="srow"><label>Defaults</label><button class="btn sm" id="set-reset" type="button">Reset all settings</button></div>
+        </div>
+        <div class="tabbody" id="tab-ctl" hidden>
+          <p class="plain">An endless city. House doors are locked: pick a lock once and that house stays open. Find cash on the floor inside.</p>
+          <dl class="keys only-desktop">
       <dt>W A S D</dt><dd>Move</dd>
       <dt>Shift</dt><dd>Sprint</dd>
       <dt>Space</dt><dd>Jump</dd>
@@ -270,18 +387,41 @@
       <dt>PICK / ENTER / DRIVE</dt><dd>Appears at doors and cars</dd>
       <dt>Driving</dt><dd>Joystick steers and gives gas, BRAKE is the handbrake</dd>
     </dl>
-    <div class="actions">
-      <button class="btn primary" id="play" type="button" disabled>Loading&hellip;</button>
-      <button class="btn" id="vrbtn" type="button" hidden disabled>Enter VR</button>
-      <button class="btn" id="camtoggle" type="button">Camera: Third person</button>
-      <button class="btn" id="fxbtn" type="button">Bloom &amp; shaders: Off</button>
-      <button class="btn" id="potatobtn" type="button">Potato mode: Off</button>
-      <button class="btn" id="sndbtn" type="button">Sound: On</button>
+        </div>
+        <div class="tabbody" id="tab-new" hidden>
+          <ul class="news">
+            <li><b>Hills.</b> The ground rises and falls and the roads follow it.</li>
+            <li><b>Day and night.</b> A full cycle every 7 minutes, with stars, a moon, lit windows and street lamps.</li>
+            <li><b>Bank heist.</b> Drill the vault, grab up to $21,000, and survive six stars.</li>
+            <li><b>Sound.</b> Sirens, plane engines, ambience, crickets and a master volume.</li>
+            <li><b>New sky and lens flare.</b> Clouds, a sun disc and a flare you can look straight into.</li>
+            <li><b>PvP arena, bounties and duels</b> with real money on the line.</li>
+          </ul>
+        </div>
+      </section>
     </div>
-    <p id="vrhelp" class="credit" hidden>VR: left stick move, right stick snap turn, A or X jump (handbrake in a car), B interact (opens a 3D lock: left hand holds the wrench, right hand the pick), Y phone (point with the right hand, trigger taps), right stick click swaps weapon, grip sprint. Chainsaw: hold the trigger and push the blade through people; point it down to cut down the middle, hold it flat to cut across. Play seated or standing.</p>
+    <div class="mright">
+      <aside class="card mlb">
+        <h2>Leaderboard</h2>
+        <ol id="lblist"><li class="lbempty">Loading&hellip;</li></ol>
+        <div id="lbnote"></div>
+      </aside>
+      <section class="card mstat">
+        <h2>You</h2>
+        <div class="sgrid">
+          <div><span id="st-cash">$0</span><small>Cash</small></div>
+          <div><span id="st-earn">$0</span><small>Earned all time</small></div>
+          <div><span id="st-time">--:--</span><small>City time</small></div>
+          <div><span id="st-on">1</span><small>Online</small></div>
+        </div>
+      </section>
+      <section class="card mtip"><small>TIP</small><div id="tiptext"></div></section>
+    </div>
+    <footer class="mfoot">
+      <p id="vrhelp" class="credit" hidden>VR: left stick move, right stick snap turn, A or X jump (handbrake in a car), B interact (opens a 3D lock: left hand holds the wrench, right hand the pick), Y phone (point with the right hand, trigger taps), right stick click swaps weapon, grip sprint. Chainsaw: hold the trigger and push the blade through people; point it down to cut down the middle, hold it flat to cut across. Play seated or standing.</p>
     <p id="vrnote" class="credit" hidden></p>
-    <div id="status">Loading city assets&hellip;</div>
     <div class="credit">City props: &ldquo;Free Lowpoly City Props Pack&rdquo; by MaHa (Low Poly Models). House: &ldquo;Low Poly House&rdquo; by Billy Jackman, CC-BY 4.0.</div>
+    </footer>
   </div>
 </div>
 
@@ -351,12 +491,33 @@
   var camera = new THREE.PerspectiveCamera(65, 1, 0.1, POTATO ? 110 : 420);
 
   var sky = new THREE.Mesh(
-    new THREE.SphereGeometry(300, 24, 12),
+    new THREE.SphereGeometry(300, 32, 16),
     new THREE.ShaderMaterial({
       side: THREE.BackSide, depthWrite: false, fog: false,
-      uniforms: { top: { value: new THREE.Color(0x6aa0d4) }, bot: { value: new THREE.Color(HORIZON) } },
-      vertexShader: 'varying float h; void main(){ h = normalize(position).y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader: 'uniform vec3 top; uniform vec3 bot; varying float h; void main(){ float t = smoothstep(0.0, 0.55, h); gl_FragColor = vec4(mix(bot, top, t), 1.0); }'
+      uniforms: { top: { value: new THREE.Color(0x6aa0d4) }, bot: { value: new THREE.Color(HORIZON) }, sunDir: { value: new THREE.Vector3(0.5, 0.7, 0.4).normalize() }, cloudC: { value: new THREE.Color(0xffffff) }, night: { value: 0 }, time: { value: 0 }, clouds: { value: POTATO ? 0 : 1 } },
+      vertexShader: 'varying vec3 vd; void main(){ vd = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: [
+        'uniform vec3 top; uniform vec3 bot; uniform vec3 sunDir; uniform vec3 cloudC; uniform float night; uniform float time; uniform float clouds; varying vec3 vd;',
+        'float hs(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }',
+        'float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hs(i), hs(i + vec2(1.0, 0.0)), f.x), mix(hs(i + vec2(0.0, 1.0)), hs(i + vec2(1.0, 1.0)), f.x), f.y); }',
+        'float fbm(vec2 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a * vn(p); p = p * 2.03 + 11.7; a *= 0.5; } return s; }',
+        'void main(){',
+        '  vec3 d = normalize(vd); float h = d.y;',
+        '  vec3 c = mix(bot, top, pow(smoothstep(0.0, 0.62, h), 0.75));',
+        '  float sd = max(dot(d, normalize(sunDir)), 0.0);',
+        '  vec3 sc = mix(vec3(1.0, 0.95, 0.8), vec3(0.8, 0.88, 1.0), night);',
+        '  float glow = pow(sd, 6.0) * 0.22 + pow(sd, 60.0) * 0.35; float disc = smoothstep(0.99935, 0.9997, sd);',
+        '  c += sc * (glow * mix(1.0, 0.25, night) + disc * mix(7.0, 1.4, night));',
+        '  if (clouds > 0.5 && h > 0.015) {',
+        '    vec2 p = d.xz / (h + 0.22) * 1.35 + vec2(time * 0.012, time * 0.006);',
+        '    float n = fbm(p) * 0.78 + fbm(p * 2.7 + 3.1) * 0.22;',
+        '    float cv = smoothstep(0.5, 0.78, n) * smoothstep(0.015, 0.2, h);',
+        '    float lit = 0.72 + 0.28 * smoothstep(0.35, 0.8, n) ;',
+        '    vec3 cc = cloudC * (0.78 + 0.22 * lit) + sc * pow(sd, 4.0) * 0.25 * (1.0 - night);',
+        '    c = mix(c, cc, cv * 0.92);',
+        '  }',
+        '  gl_FragColor = vec4(c, 1.0);',
+        '}'].join('\n')
     })
   );
   sky.frustumCulled = false; sky.renderOrder = -10;
@@ -477,6 +638,21 @@
     g.beginPath(); g.moveTo(67, 61); g.lineTo(112, 61); g.lineTo(67, 122); g.fill();
     g.fillStyle = '#8d877b'; g.fillRect(125, 61, 6, 118);
     g.fillStyle = '#b9b3a6'; g.fillRect(52, 188, 152, 8);
+    // extra detail: recessed frame shadow, glass glint, wall grain and rain streaks
+    g.fillStyle = 'rgba(0,0,0,0.28)'; g.fillRect(58, 52, 140, 9); g.fillRect(58, 52, 9, 136);
+    g.fillStyle = 'rgba(255,255,255,0.18)'; g.fillRect(189, 61, 9, 118); g.fillRect(58, 179, 140, 9);
+    var gg = g.createLinearGradient(0, 61, 0, 179); gg.addColorStop(0, 'rgba(255,255,255,0.22)'); gg.addColorStop(0.45, 'rgba(255,255,255,0)'); g.fillStyle = gg; g.fillRect(131, 61, 58, 118);
+    var q; for (q = 0; q < 2600; q++) { var qx = Math.random() * 256, qy = Math.random() * 256; if (qx > 52 && qx < 204 && qy > 46 && qy < 196) continue; g.fillStyle = Math.random() < 0.5 ? 'rgba(0,0,0,0.05)' : 'rgba(255,255,255,0.06)'; g.fillRect(qx, qy, 1 + Math.random() * 2, 1 + Math.random() * 2); }
+    for (q = 0; q < 26; q++) { var sx = Math.random() * 256; if (sx > 50 && sx < 206) continue; g.fillStyle = 'rgba(70,60,45,0.06)'; g.fillRect(sx, 0, 1 + Math.random() * 2, 240 * (0.4 + Math.random() * 0.6)); }
+    g.fillStyle = 'rgba(0,0,0,0.12)'; g.fillRect(0, 252, 256, 4);
+    return canvasTex(c, true);
+  })();
+  var facadeEmis = (function () {   // the same window, glowing warm: only visible at night
+    var c = document.createElement('canvas'); c.width = c.height = 256;
+    var g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, 256, 256);
+    var gr = g.createLinearGradient(0, 61, 0, 179); gr.addColorStop(0, '#ffe2a0'); gr.addColorStop(1, '#d9953c');
+    g.fillStyle = gr; g.fillRect(67, 61, 58, 118); g.fillRect(131, 61, 58, 118);
+    g.fillStyle = 'rgba(0,0,0,0.35)'; g.fillRect(67, 130, 58, 49);   // a curtain
     return canvasTex(c, true);
   })();
 
@@ -566,7 +742,7 @@
   var groundGeo = new THREE.PlaneGeometry(S, S);
   groundGeo.rotateX(-Math.PI / 2);
 
-  var facadeMat = new THREE.MeshStandardMaterial({ map: facadeTex, vertexColors: true, roughness: 0.9, metalness: 0 });
+  var facadeMat = new THREE.MeshStandardMaterial({ map: facadeTex, vertexColors: true, roughness: 0.88, metalness: 0, emissiveMap: facadeEmis, emissive: new THREE.Color(0xffffff), emissiveIntensity: 0 });
   var atlasMat = null, houseMat = null, houseGeo = null;
   var PROPS = {};
 
@@ -756,7 +932,7 @@
     var rng = chunkRng(cx, cz), ox = cx * S, oz = cz * S;
     var type = chunkType(cx, cz);
     var CB = Buf(), PB = Buf();
-    var cols = [], doors = [], coins = [], houseList = [], carSpawns = [];
+    var cols = [], doors = [], coins = [], houseList = [], carSpawns = [], lampPts = [];
     var dRaw = Math.min(1, Math.max(0, (density(cx, cz) - 0.45) / 0.3));
     var dn = (cx === 0 && cz === -1) ? Math.max(dRaw, 0.55) : dRaw;
     var lampAs = [[], [], [], []];
@@ -791,7 +967,7 @@
         pt = ep(e, a, 4.9);
         P(k, pt[0], pt[1], faceRoad(k, e, 'arm'));
         solid(pt[0], pt[1], 0.3, 0.3, 3);
-        lampAs[e].push(a);
+        lampAs[e].push(a); lampPts.push([ox + pt[0] + n[0] * 1.1, oz + pt[1] + n[1] * 1.1]);
         a += 15 + rng() * 6;
       }
       if (type !== 'downtown' || rng() < 0.5) {
@@ -1015,7 +1191,7 @@
       inst.userData.shared = true;
       group.add(inst);
     }
-    return { cx: cx, cz: cz, type: type, group: group, colliders: cols, doors: doors, coins: coins, carSpawns: carSpawns, carIds: [], hill: hill };
+    return { cx: cx, cz: cz, type: type, group: group, colliders: cols, doors: doors, coins: coins, carSpawns: carSpawns, carIds: [], hill: hill, lamps: lampPts };
   }
 
   /* ================= chunk streaming ================= */
@@ -1780,9 +1956,9 @@
     if (!playing || touchMode) return;
     if (locked || dragging) {
       lastLookT = performance.now();
-      yaw -= e.movementX * 0.0026;
-      pitch += e.movementY * 0.0026;
-      pitch = Math.max(-0.1, Math.min(1.25, pitch));
+      yaw -= e.movementX * 0.0026 * SET.sens / 100;
+      pitch += e.movementY * 0.0026 * SET.sens / 100 * (SET.inv ? -1 : 1);
+      pitch = Math.max(-1.45, Math.min(1.25, pitch));
     }
   });
   renderer.domElement.addEventListener('mousedown', function (e) {
@@ -1856,9 +2032,9 @@
       knobEl.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
     } else if (touchLook && e.pointerId === touchLook.id) {
       lastLookT = performance.now();
-      yaw -= (e.clientX - touchLook.lx) * 0.0055;
-      pitch += (e.clientY - touchLook.ly) * 0.0055;
-      pitch = Math.max(-0.1, Math.min(1.25, pitch));
+      yaw -= (e.clientX - touchLook.lx) * 0.0055 * SET.sens / 100;
+      pitch += (e.clientY - touchLook.ly) * 0.0055 * SET.sens / 100 * (SET.inv ? -1 : 1);
+      pitch = Math.max(-1.45, Math.min(1.25, pitch));
       touchLook.lx = e.clientX; touchLook.ly = e.clientY;
     }
   });
@@ -3236,6 +3412,7 @@
       case 'duelErr': toast(String(m.text || '').slice(0, 80)); break;
       case 'bountyNews': toast(String(m.text || '').slice(0, 120)); break;
       case 'bountyErr': toast(String(m.text || 'Bounty failed').slice(0, 80)); break;
+      case 'lb': if (window.__lbRender) window.__lbRender(m.list || []); break;
       case 'cash': if (adminOn) adminBackup = m.v; else cashTotal = m.v; setCashUI(); break;
       case 'banned': showBanned(); break;
       case 'bans': banList = m.list || []; break;
@@ -3364,6 +3541,89 @@
 
   try { ADMIN_URL = /\/addmode\/?$/.test(location.pathname) || /(^|[?&#])addmode\b/.test(location.search + location.hash); } catch (e) {}
   try { if (ADMIN_URL) localStorage.setItem('sta67_admin', '1'); else if (localStorage.getItem('sta67_admin') === '1') ADMIN_URL = true; } catch (e) {}   // enter /addmode once and this browser keeps admin
+
+  /* ---- settings (saved in this browser) ---- */
+  var SET = { vol: 100, sens: 100, fov: 65, tod: 'cycle', inv: 0, flare: 1, shad: 1 };
+  try { var sv = JSON.parse(localStorage.getItem('sta67set') || 'null'); if (sv) for (var sk in SET) if (sv[sk] !== undefined) SET[sk] = sv[sk]; } catch (e) {}
+  function setSave() { try { localStorage.setItem('sta67set', JSON.stringify(SET)); } catch (e) {} }
+  function setApply() {
+    if (sndMaster) sndMaster.gain.value = SND ? SET.vol / 100 : 0;
+    sun.castShadow = !POTATO && !!SET.shad;
+    if (fxFinal) fxFinal.uniforms.flareOn.value = SET.flare ? 1 : 0;
+    if (SET.tod === 'day') dayT = 0.5; else if (SET.tod === 'night') dayT = 0.0;
+  }
+
+  /* ---- main menu: leaderboard, stats, tips, tabs and settings ---- */
+  (function () {
+    var list = $('lblist'), note = $('lbnote'), tips = ['Press F at a door to pick the lock. Once picked, the house stays open.', 'A bank vault holds up to $21,000. Drill it, then survive six stars.', 'Stand on a hill at sunset for the best lens flare.', 'Put a bounty on a player and everyone hunts them.', 'Win a duel in the arena and take both stakes.', 'Planes live at the airport. Use the lever for throttle.', 'Q cycles weapons. Admin mode adds the ban gun.', 'Street lamps glow after dark and light up the road.'];
+    function fmt(v) { return '$' + String(v | 0).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+    var tabs = document.querySelectorAll('.tab');
+    Array.prototype.forEach.call(tabs, function (t) { t.addEventListener('click', function () { Array.prototype.forEach.call(tabs, function (o) { o.classList.toggle('on', o === t); var b = $('tab-' + o.getAttribute('data-tab')); if (b) b.hidden = o !== t; }); }); });
+    window.__lbRender = function (rows) {
+      list.innerHTML = '';
+      if (!rows || !rows.length) { var e = document.createElement('li'); e.className = 'lbempty'; e.textContent = 'No one on the board yet. Collect cash to be the first.'; list.appendChild(e); return; }
+      rows.forEach(function (r, i) {
+        var li = document.createElement('li'); if (r.me) li.className = 'me';
+        var a = document.createElement('span'); a.className = 'rk'; a.textContent = '#' + (i + 1);
+        var b = document.createElement('span'); b.className = 'nm'; b.textContent = r.n;
+        var c = document.createElement('span'); c.className = 'cs'; c.textContent = fmt(r.v);
+        li.appendChild(a); li.appendChild(b); li.appendChild(c); list.appendChild(li);
+      });
+    };
+    function refresh() {
+      if (panelWrap.hidden) return;
+      if (net.on) { netSend({ t: 'lb' }); note.textContent = 'Richest players on the server'; }
+      else { window.__lbRender([{ n: (netName || 'You') + ' (you)', v: cashTotal | 0, me: 1 }]); note.textContent = 'Offline: connect to multiplayer to see everyone'; }
+    }
+    function stats1() {
+      if (panelWrap.hidden) return;
+      $('st-cash').textContent = adminOn ? '∞' : fmt(cashTotal); $('st-earn').textContent = fmt(stats.earned || 0);
+      $('st-time').textContent = clockEl ? clockEl.textContent || dnLast : '--:--'; $('st-on').textContent = net.on ? (net.players.size + 1) : 1;
+    }
+    var ti = 0; function tip() { if (panelWrap.hidden) return; var e = $('tiptext'); e.style.animation = 'none'; void e.offsetWidth; e.style.animation = ''; e.textContent = tips[ti++ % tips.length]; }
+    setInterval(refresh, 8000); setInterval(stats1, 1000); setInterval(tip, 7000); setTimeout(function () { refresh(); stats1(); tip(); }, 1200); window.__lbRefresh = refresh;
+    // settings controls
+    function bindRange(id, key, out, fmtv) { var el = $(id), o = $(out); el.value = SET[key]; o.textContent = fmtv(SET[key]); el.addEventListener('input', function () { SET[key] = +el.value; o.textContent = fmtv(SET[key]); setSave(); setApply(); }); }
+    bindRange('set-vol', 'vol', 'o-vol', function (v) { return v + '%'; }); bindRange('set-sens', 'sens', 'o-sens', function (v) { return (v / 100).toFixed(2) + 'x'; }); bindRange('set-fov', 'fov', 'o-fov', function (v) { return v + '°'; });
+    function bindTog(id, key) { var el = $(id); function lab() { el.textContent = SET[key] ? 'On' : 'Off'; } lab(); el.addEventListener('click', function () { SET[key] = SET[key] ? 0 : 1; lab(); setSave(); setApply(); }); }
+    bindTog('set-inv', 'inv'); bindTog('set-flare', 'flare'); bindTog('set-shad', 'shad');
+    var seg = $('set-tod'); function segLab() { Array.prototype.forEach.call(seg.children, function (b) { b.classList.toggle('on', b.getAttribute('data-v') === SET.tod); }); }
+    segLab(); Array.prototype.forEach.call(seg.children, function (b) { b.addEventListener('click', function () { SET.tod = b.getAttribute('data-v'); segLab(); setSave(); setApply(); }); });
+    $('set-reset').addEventListener('click', function () { SET.vol = 100; SET.sens = 100; SET.fov = 65; SET.tod = 'cycle'; SET.inv = 0; SET.flare = 1; SET.shad = 1; setSave(); setApply(); $('set-vol').value = 100; $('o-vol').textContent = '100%'; $('set-sens').value = 100; $('o-sens').textContent = '1.00x'; $('set-fov').value = 65; $('o-fov').textContent = '65°'; segLab(); ['set-inv', 'set-flare', 'set-shad'].forEach(function (i) { $(i).textContent = i === 'set-inv' ? 'Off' : 'On'; }); toast('Settings reset'); });
+    setApply();
+    // animated backdrop: stars, drifting snow and a lit skyline that parallaxes with the mouse
+    var cv = $('menufx'), g = cv.getContext && cv.getContext('2d'), W = 0, H = 0, flakes = [], starsA = [], bl = [], mx = 0, my = 0, tm = 0;
+    if (g) {
+      var FL = coarse || POTATO ? 50 : 110, i;
+      function size() { W = cv.width = Math.max(2, panelWrap.clientWidth || innerWidth); H = cv.height = Math.max(2, panelWrap.clientHeight || innerHeight); mkSky(); }
+      function mkSky() {
+        flakes = []; starsA = []; bl = [];
+        for (i = 0; i < FL; i++) flakes.push({ x: Math.random() * W, y: Math.random() * H, r: 0.8 + Math.random() * 2.2, v: 18 + Math.random() * 40, ph: Math.random() * 6.28 });
+        for (i = 0; i < 90; i++) starsA.push({ x: Math.random() * W, y: Math.random() * H * 0.55, r: Math.random() * 1.2 + 0.3, ph: Math.random() * 6.28 });
+        for (var L = 0; L < 2; L++) { var x = -20; while (x < W + 40) { var w = 30 + Math.random() * 60, h = (L ? 60 : 110) + Math.random() * (L ? 90 : 170), wins = []; for (var q = 0; q < (w * h) / 260; q++) wins.push({ x: Math.random() * (w - 8) + 4, y: Math.random() * (h - 12) + 6, p: Math.random() * 6.28, on: Math.random() < 0.55 }); bl.push({ L: L, x: x, w: w, h: h, wins: wins }); x += w + 2 + Math.random() * 10; } }
+      }
+      addEventListener('resize', size); addEventListener('mousemove', function (e) { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; });
+      var last = performance.now();
+      (function loop(now) {
+        requestAnimationFrame(loop);
+        if (panelWrap.hidden || document.hidden) return;
+        if (!W) size();
+        var dt = Math.min(0.05, (now - last) / 1000); last = now; tm += dt;
+        g.clearRect(0, 0, W, H);
+        var k, s2;
+        for (k = 0; k < starsA.length; k++) { s2 = starsA[k]; g.globalAlpha = 0.35 + 0.55 * Math.abs(Math.sin(tm * 1.3 + s2.ph)); g.fillStyle = '#fff'; g.fillRect(s2.x - mx * 8, s2.y - my * 5, s2.r, s2.r); }
+        for (k = 0; k < bl.length; k++) {
+          var b = bl[k], px = -mx * (b.L ? 14 : 28), by = H - b.h + (b.L ? 14 : 0) - my * (b.L ? 4 : 8);
+          g.globalAlpha = 1; g.fillStyle = b.L ? '#0d1118' : '#080b10'; g.fillRect(b.x + px, by, b.w, b.h + 40);
+          for (var q = 0; q < b.wins.length; q++) { var wn = b.wins[q]; if (!wn.on) continue; g.globalAlpha = 0.45 + 0.4 * Math.sin(tm * 0.9 + wn.p); g.fillStyle = (q % 5 === 0) ? '#8fb6ff' : '#ffd58a'; g.fillRect(b.x + px + wn.x, by + wn.y, 3, 4); }
+        }
+        g.globalAlpha = 0.85; g.fillStyle = '#fff';
+        for (k = 0; k < flakes.length; k++) { var f = flakes[k]; f.y += f.v * dt; f.x += Math.sin(tm * 0.8 + f.ph) * 12 * dt - mx * 6 * dt; if (f.y > H + 5) { f.y = -5; f.x = Math.random() * W; } g.beginPath(); g.arc(f.x, f.y, f.r, 0, 6.283); g.fill(); }
+        g.globalAlpha = 1;
+      })(performance.now());
+    }
+  })();
+
   function setCashUI() { $('h-coins').textContent = adminOn ? '\u221e' : cashTotal; }
   function adminSet(on) {
     if (!ADMIN_URL || on === adminOn) return;
@@ -4024,16 +4284,58 @@
   starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
   var starMat = new THREE.PointsMaterial({ color: 0xffffff, size: 1.8, sizeAttenuation: false, transparent: true, opacity: 0, depthWrite: false, fog: false });
   var stars3 = new THREE.Points(starGeo, starMat); stars3.frustumCulled = false; stars3.renderOrder = -9; scene.add(stars3);
+  var dnNightCloud = new THREE.Color(0x0a0f1e), dnDayCloud = new THREE.Color(0xf4f7fb), dnDuskCloud = new THREE.Color(0xffb487);
   var headL = new THREE.PointLight(0xfff2cc, 0, 34, 1.6); scene.add(headL);
+
+  /* ---- street lamps: warm glow, light pools on the ground and a few real lights near you, all fading in with the night ---- */
+  var LAMPMAX = 320, lampH = 4.7;
+  var lampGlow = new THREE.InstancedMesh(new THREE.SphereGeometry(0.3, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffe3ac }), LAMPMAX);
+  var poolCv = document.createElement('canvas'); poolCv.width = poolCv.height = 128;
+  (function () { var g = poolCv.getContext('2d'), gr = g.createRadialGradient(64, 64, 2, 64, 64, 64); gr.addColorStop(0, 'rgba(255,214,140,0.85)'); gr.addColorStop(0.45, 'rgba(255,190,100,0.32)'); gr.addColorStop(1, 'rgba(255,170,80,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); })();
+  var poolGeo = new THREE.PlaneGeometry(1, 1); poolGeo.rotateX(-Math.PI / 2);
+  var lampPool = new THREE.InstancedMesh(poolGeo, new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(poolCv), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0, fog: false }), LAMPMAX);
+  lampGlow.frustumCulled = lampPool.frustumCulled = false; lampGlow.count = lampPool.count = 0; scene.add(lampGlow); scene.add(lampPool);
+  var lampLights = []; (function () { if (POTATO) return; for (var i = 0; i < 4; i++) { var L = new THREE.PointLight(0xffc880, 0, 19, 1.5); scene.add(L); lampLights.push(L); } })();
+  var lampNear = [];
+  function lampTick() {
+    var on = nightK > 0.12 && !inside && !realm;
+    lampGlow.visible = lampPool.visible = on;
+    if (!on) { for (var z = 0; z < lampLights.length; z++) lampLights[z].intensity = 0; return; }
+    var n = 0, px = driving ? driving.x : pos.x, pz = driving ? driving.z : pos.z;
+    lampNear.length = 0;
+    chunks.forEach(function (c) {
+      if (!c.lamps || n >= LAMPMAX) return;
+      for (var i = 0; i < c.lamps.length && n < LAMPMAX; i++) {
+        var l = c.lamps[i], dx = l[0] - px, dz = l[1] - pz, d2 = dx * dx + dz * dz;
+        if (d2 > 150 * 150) continue;
+        var ty = terrainH(l[0], l[1]);
+        dummy.position.set(l[0], ty + lampH, l[1]); dummy.rotation.set(0, 0, 0); dummy.scale.set(1, 1, 1); dummy.updateMatrix(); lampGlow.setMatrixAt(n, dummy.matrix);
+        dummy.position.set(l[0], ty + 0.2, l[1]); dummy.scale.set(17, 1, 17); dummy.updateMatrix(); lampPool.setMatrixAt(n, dummy.matrix);
+        n++;
+        if (d2 < 60 * 60) lampNear.push([d2, l[0], ty + lampH - 0.5, l[1]]);
+      }
+    });
+    dummy.scale.set(1, 1, 1);
+    lampGlow.count = lampPool.count = n; lampGlow.instanceMatrix.needsUpdate = lampPool.instanceMatrix.needsUpdate = true;
+    lampPool.material.opacity = Math.min(1, (nightK - 0.12) / 0.4) * 0.85;
+    lampNear.sort(function (a, b) { return a[0] - b[0]; });
+    for (var k = 0; k < lampLights.length; k++) {
+      var q = lampNear[k], L = lampLights[k];
+      if (q) { L.position.set(q[1], q[2], q[3]); L.intensity = 1.1 * Math.min(1, (nightK - 0.12) / 0.4); } else L.intensity = 0;
+    }
+  }
   var clockEl = $('clock'), dnLast = -1;
   function dayTick(dt) {
-    dayT = (dayT + dt / DAY_LEN) % 1;
+    if (SET.tod === 'day') dayT = 0.5; else if (SET.tod === 'night') dayT = 0.0; else dayT = (dayT + dt / DAY_LEN) % 1;
     var ph = (dayT - 0.25) * 2 * Math.PI, elev = Math.sin(ph), k = smooth01((elev + 0.12) / 0.42), dusk = smooth01(1 - Math.abs(elev + 0.02) / 0.3) * 0.7;
     nightK = 1 - k;
     curHz.copy(dnNightH).lerp(dnDayH, k).lerp(dnDuskH, dusk * (1 - Math.abs(k - 0.5) * 0.6));
     sky.material.uniforms.bot.value.copy(curHz);
     sky.material.uniforms.top.value.copy(dnNightT).lerp(dnDayT, k).lerp(dnDuskT, dusk * 0.5);
     fog.color.copy(curHz);
+    facadeMat.emissiveIntensity = Math.max(0, nightK - 0.25) * 1.1;
+    var su = sky.material.uniforms; su.night.value = nightK; su.time.value += dt; su.sunDir.value.set(sunOff.x, sunOff.y, sunOff.z).normalize();
+    su.cloudC.value.copy(dnNightCloud).lerp(dnDayCloud, k).lerp(dnDuskCloud, dusk * 0.6);
     if (!inside && scene.background && scene.background.isColor) scene.background.copy(curHz);
     var sunUp = elev > 0.02;
     sun.color.copy(dnMoonC).lerp(dnSunC, k).lerp(dnDuskSun, dusk * 0.8);
@@ -4043,6 +4345,7 @@
     starMat.opacity = Math.max(0, nightK - 0.15) * 1.1; stars3.visible = starMat.opacity > 0.02 && !inside; stars3.position.copy(sky.position);
     var hh = Math.floor((dayT * 24) % 24), mm = Math.floor((dayT * 24 * 60) % 60), lbl = (hh < 10 ? '0' : '') + hh + ':' + (mm < 10 ? '0' : '') + (mm - mm % 5);
     if (lbl !== dnLast) { dnLast = lbl; if (clockEl) clockEl.textContent = lbl; }
+    lampTick();
     // headlights of the car you drive
     if (driving && nightK > 0.25 && !inside) { headL.intensity = 1.6 * nightK; headL.position.set(driving.x + Math.sin(driving.yaw) * 7, 1.6 + terrainH(driving.x, driving.z), driving.z + Math.cos(driving.yaw) * 7); } else headL.intensity = 0;
   }
@@ -4054,7 +4357,7 @@
     try {
       if (!actx) {
         actx = new (window.AudioContext || window.webkitAudioContext)();
-        var real = actx.destination; sndMaster = actx.createGain(); sndMaster.gain.value = SND ? 1 : 0; sndMaster.connect(real);
+        var real = actx.destination; sndMaster = actx.createGain(); sndMaster.gain.value = SND ? SET.vol / 100 : 0; sndMaster.connect(real);
         Object.defineProperty(actx, 'destination', { value: sndMaster });   // every existing sound now flows through one master volume
       }
       if (actx.state === 'suspended') actx.resume();
@@ -4062,7 +4365,7 @@
   }
   var sndBtn = $('sndbtn');
   function sndLabel() { sndBtn.textContent = 'Sound: ' + (SND ? 'On' : 'Off'); }
-  sndBtn.addEventListener('click', function () { SND = !SND; try { localStorage.setItem('sta67snd', SND ? '1' : '0'); } catch (e) {} if (sndMaster) sndMaster.gain.value = SND ? 1 : 0; sndLabel(); });
+  sndBtn.addEventListener('click', function () { SND = !SND; try { localStorage.setItem('sta67snd', SND ? '1' : '0'); } catch (e) {} if (sndMaster) sndMaster.gain.value = SND ? SET.vol / 100 : 0; sndLabel(); });
   sndLabel();
   var sfx = null;
   function sndInit() {
@@ -5349,7 +5652,7 @@
       camTarget.set(pos.x, 1.3 + terrainH(pos.x, pos.z), pos.z);
       spdEl.textContent = Math.round(sp * 3.6);
     } else camTarget.set(pos.x, pos.y + 1.4, pos.z);
-    var tf = driving ? 65 + Math.min(16, sp * 0.45) : 65;
+    var tf = driving ? SET.fov + Math.min(16, sp * 0.45) : SET.fov;
     if (Math.abs(camera.fov - tf) > 0.15) { camera.fov += (tf - camera.fov) * Math.min(1, lastDt * 4); camera.updateProjectionMatrix(); }
     var cp = Math.cos(pitch);
     camDir.set(Math.sin(yaw) * cp, Math.sin(pitch), Math.cos(yaw) * cp);
@@ -5371,9 +5674,11 @@
     }
     var cy = camTarget.y + camDir.y * dist;
     if (inside) cy = Math.min(cy, 3.0);
-    camera.position.set(camTarget.x + camDir.x * dist, Math.max(0.35, cy), camTarget.z + camDir.z * dist);
+    var ccx = camTarget.x + camDir.x * dist, ccz = camTarget.z + camDir.z * dist;
+    camera.position.set(ccx, Math.max(0.35 + (inside ? 0 : terrainH(ccx, ccz)), cy), ccz);
     if (shake > 0.01) { camera.position.x += (Math.random() - 0.5) * shake * 0.5; camera.position.y += (Math.random() - 0.5) * shake * 0.4; }
-    camera.lookAt(camTarget);
+    if (pitch < 0 && !inside) camera.lookAt(camera.position.x - camDir.x * 10, camera.position.y - camDir.y * 10, camera.position.z - camDir.z * 10);   // look up past the player at the sky and the sun
+    else camera.lookAt(camTarget);
     sky.position.copy(camera.position);
     hPos.textContent = pos.x.toFixed(0) + ', ' + pos.z.toFixed(0);
     var pcx = Math.floor(pos.x / S), pcz = Math.floor(pos.z / S);
@@ -5395,30 +5700,44 @@
   var fxCopy = fxMat('uniform sampler2D tex; varying vec2 vUv; void main() { gl_FragColor = vec4(texture2D(tex, vUv).rgb, 1.0); }', { tex: { value: null } });
   var fxBlur = fxMat('uniform sampler2D tex; uniform vec2 dir; varying vec2 vUv; void main() { vec3 c = texture2D(tex, vUv).rgb * 0.2270270; c += (texture2D(tex, vUv + dir * 1.3846).rgb + texture2D(tex, vUv - dir * 1.3846).rgb) * 0.3162162; c += (texture2D(tex, vUv + dir * 3.2308).rgb + texture2D(tex, vUv - dir * 3.2308).rgb) * 0.0702703; gl_FragColor = vec4(c, 1.0); }', { tex: { value: null }, dir: { value: new THREE.Vector2() } });
   var fxFinal = fxMat([
-    'uniform sampler2D tex; uniform sampler2D b0; uniform sampler2D b1; uniform sampler2D b2; uniform float bloom; uniform float time; uniform vec2 res; uniform vec2 sunUV; uniform float sunK; varying vec2 vUv;',
+    'uniform sampler2D tex; uniform float time; uniform vec2 res; uniform vec2 sunUV; uniform float sunK; uniform float flareOn; varying vec2 vUv;',
+    'vec3 ghost(vec2 p, vec2 g, float r, vec3 col, float ring) { float d = length(p - g) / r; float body = smoothstep(1.0, 0.8, d) * (0.22 + ring * smoothstep(0.5, 0.98, d)); return col * body; }',
     'void main() {',
     '  vec2 d = vUv - 0.5; float r2 = dot(d, d), px = 1.0 / res.x, py = 1.0 / res.y;',
-    '  vec2 off = d * r2 * 0.002;',                                   // faint chromatic fringing toward the corners
-    '  vec3 c = vec3(texture2D(tex, vUv + off).r, texture2D(tex, vUv).g, texture2D(tex, vUv - off).b);',
+    '  vec3 c = texture2D(tex, vUv).rgb;',
     '  vec3 nb = (texture2D(tex, vUv + vec2(px, 0.0)).rgb + texture2D(tex, vUv - vec2(px, 0.0)).rgb + texture2D(tex, vUv + vec2(0.0, py)).rgb + texture2D(tex, vUv - vec2(0.0, py)).rgb) * 0.25;',
-    '  c += clamp(c - nb, -0.12, 0.12) * 0.55;',                      // unsharp mask: crisper edges and textures
-    '  vec3 bl = texture2D(b0, vUv).rgb * 0.5 + texture2D(b1, vUv).rgb * 0.7 + texture2D(b2, vUv).rgb * 0.95;',
-    '  c += bl * bloom * vec3(1.04, 1.0, 0.94);',                     // warm bloom
-    '  if (sunK > 0.001) {',                                          // screen-space light shafts toward the sun
-    '    vec2 dl = (sunUV - vUv) * 0.04; vec2 uv = vUv; float w = 1.0; vec3 acc = vec3(0.0);',
-    '    for (int i = 0; i < 24; i++) { uv += dl; acc += texture2D(b1, uv).rgb * w; w *= 0.93; }',
-    '    c += acc * 0.045 * sunK * vec3(1.0, 0.86, 0.62);',
-    '  }',
+    '  c += clamp(c - nb, -0.1, 0.1) * 0.7;',                          // sharpen: crisper edges and textures
     '  c = (c * (2.51 * c + 0.03)) / (c * (2.43 * c + 0.59) + 0.14) * 0.5 + c * 0.5;',   // filmic shoulder, half blended with the original
     '  float lum = dot(c, vec3(0.299, 0.587, 0.114)); float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b));',
     '  c = mix(vec3(lum), c, 1.04 + 0.4 * (1.0 - (mx - mn)));',       // vibrance: lifts dull colours more than vivid ones
     '  c *= mix(vec3(0.93, 0.98, 1.06), vec3(1.06, 1.0, 0.92), smoothstep(0.12, 0.85, lum));',   // cool shadows, warm highlights
     '  c = mix(c, c * c * (3.0 - 2.0 * c), 0.28);',                   // soft S-curve contrast
-    '  c *= 1.0 - smoothstep(0.2, 0.7, r2) * 0.32;',                  // vignette
+    '  if (sunK > 0.003 && flareOn > 0.5) {',                                           // lens flare: glow, rays, anamorphic streak, halo and ghosts down the lens axis
+    '    float asp = res.x / res.y; vec2 sp = sunUV, sA = vec2(sp.x * asp, sp.y), uvA = vec2(vUv.x * asp, vUv.y), cA = vec2(0.5 * asp, 0.5), axis = cA - sA;',
+    '    float vis = 0.0;',
+    '    for (int i = 0; i < 8; i++) { float a = float(i) * 0.785398; vec3 t = texture2D(tex, sp + vec2(cos(a) / asp, sin(a)) * 0.018).rgb; vis += smoothstep(0.82, 0.97, min(t.r, min(t.g, t.b))); }',
+    '    vec3 t0 = texture2D(tex, sp).rgb; vis = (vis + 2.0 * smoothstep(0.82, 0.97, min(t0.r, min(t0.g, t0.b)))) / 10.0;',
+    '    float off = max(abs(sp.x - 0.5), abs(sp.y - 0.5)); float onScr = 1.0 - smoothstep(0.5, 0.56, off);',
+    '    float k = mix(0.7, vis, onScr) * (1.0 - smoothstep(0.55, 0.95, off)) * sunK;',
+    '    vec2 q = uvA - sA; float dq = length(q), ang = atan(q.y, q.x);',
+    '    vec3 fl = vec3(1.0, 0.86, 0.62) * (exp(-dq * 7.0) * 0.5 + exp(-dq * 24.0) * 0.9);',
+    '    float rays = pow(abs(sin(ang * 5.0 + 0.4)), 16.0) * 0.55 + pow(abs(sin(ang * 9.0 + 1.3)), 34.0) * 0.4;',
+    '    fl += vec3(1.0, 0.92, 0.75) * rays * exp(-dq * 5.0) * 0.55;',
+    '    fl += vec3(0.45, 0.65, 1.0) * exp(-abs(q.y) * 75.0) * exp(-abs(q.x) * 2.0) * 0.5;',
+    '    fl += vec3(exp(-((dq - 0.265) * (dq - 0.265)) / 0.000144), exp(-((dq - 0.28) * (dq - 0.28)) / 0.000144), exp(-((dq - 0.295) * (dq - 0.295)) / 0.000144)) * 0.22;',
+    '    fl += ghost(uvA, sA + axis * 0.35, 0.05, vec3(1.0, 0.6, 0.3), 0.8) * 0.55;',
+    '    fl += ghost(uvA, sA + axis * 0.58, 0.09, vec3(0.4, 0.8, 1.0), 0.6) * 0.4;',
+    '    fl += ghost(uvA, sA + axis * 0.82, 0.035, vec3(0.6, 1.0, 0.5), 1.0) * 0.5;',
+    '    fl += ghost(uvA, sA + axis * 1.15, 0.13, vec3(0.9, 0.5, 1.0), 0.4) * 0.28;',
+    '    fl += ghost(uvA, sA + axis * 1.6, 0.06, vec3(1.0, 0.8, 0.4), 0.9) * 0.4;',
+    '    fl += ghost(uvA, sA + axis * 2.0, 0.2, vec3(0.4, 0.6, 1.0), 0.3) * 0.2;',
+    '    c += fl * k * 0.85;',
+    '  }',
+    '  c *= 1.0 - smoothstep(0.25, 0.8, r2) * 0.2;',                  // vignette
     '  float g = fract(sin(dot(vUv * res + time, vec2(12.9898, 78.233))) * 43758.5453);',
     '  c += (g - 0.5) * 0.012;',                                      // grain / dithering
     '  gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0);',
-    '}'].join('\n'), { tex: { value: null }, b0: { value: null }, b1: { value: null }, b2: { value: null }, bloom: { value: 0.5 }, time: { value: 0 }, res: { value: new THREE.Vector2(1, 1) }, sunUV: { value: new THREE.Vector2(0.5, 0.5) }, sunK: { value: 0 } });
+    '}'].join('\n'), { tex: { value: null }, time: { value: 0 }, res: { value: new THREE.Vector2(1, 1) }, sunUV: { value: new THREE.Vector2(0.5, 0.5) }, sunK: { value: 0 }, flareOn: { value: 1 } });
   var fxSunV = new THREE.Vector3(), fxSunD = new THREE.Vector3(), fxCamD = new THREE.Vector3();
   function fxSun() {   // where the sun is on screen, and how directly we're looking at it
     var k = 0, u = fxFinal.uniforms;
@@ -5434,20 +5753,12 @@
     if (FX.rt) FX.rt.dispose(); FX.a.concat(FX.b).forEach(function (t) { t.dispose(); });
     FX.rt = new THREE.WebGLRenderTarget(W, H, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: true, samples: renderer.capabilities.isWebGL2 ? 4 : 0 });
     FX.a = []; FX.b = [];
-    for (i = 0; i < 3; i++) { var bw = Math.max(2, W >> (i + 1)), bh = Math.max(2, H >> (i + 1)); FX.a.push(new THREE.WebGLRenderTarget(bw, bh, o)); FX.b.push(new THREE.WebGLRenderTarget(bw, bh, o)); }
     FX.w = w; FX.h = h; fxFinal.uniforms.res.value.set(W, H);
   }
   function fxPass(mat, target) { fxQuad.material = mat; renderer.setRenderTarget(target); renderer.render(fxScene, fxCam); }
   function fxRender(t) {
-    var i;
     renderer.setRenderTarget(FX.rt); renderer.render(scene, camera);
-    fxBright.uniforms.tex.value = FX.rt.texture; fxPass(fxBright, FX.a[0]);
-    for (i = 0; i < 3; i++) {
-      if (i > 0) { fxCopy.uniforms.tex.value = FX.a[i - 1].texture; fxPass(fxCopy, FX.a[i]); }
-      fxBlur.uniforms.tex.value = FX.a[i].texture; fxBlur.uniforms.dir.value.set(1 / FX.a[i].width, 0); fxPass(fxBlur, FX.b[i]);
-      fxBlur.uniforms.tex.value = FX.b[i].texture; fxBlur.uniforms.dir.value.set(0, 1 / FX.a[i].height); fxPass(fxBlur, FX.a[i]);
-    }
-    fxSun(); fxFinal.uniforms.tex.value = FX.rt.texture; fxFinal.uniforms.b0.value = FX.a[0].texture; fxFinal.uniforms.b1.value = FX.a[1].texture; fxFinal.uniforms.b2.value = FX.a[2].texture; fxFinal.uniforms.time.value = (t * 0.001) % 100;
+    fxSun(); fxFinal.uniforms.tex.value = FX.rt.texture; fxFinal.uniforms.time.value = (t * 0.001) % 100;
     fxPass(fxFinal, null);
   }
   var potBtn = $('potatobtn');
@@ -5455,11 +5766,11 @@
   potBtn.addEventListener('click', function () { try { localStorage.setItem('sta67potato', POTATO ? '0' : '1'); } catch (x) {} if (/[?&]potato/.test(location.search)) location.href = location.pathname; else location.reload(); });
   if (POTATO) FX.on = false;
   var fxBtn = $('fxbtn');
-  function fxLabel() { fxBtn.textContent = POTATO ? 'Bloom & shaders: Off (potato)' : 'Bloom & shaders: ' + (FX.on ? 'On' : 'Off'); }
+  function fxLabel() { fxBtn.textContent = POTATO ? 'Graphics: Basic (potato)' : 'Graphics: ' + (FX.on ? 'High' : 'Basic'); }
   function fxSet(v) { FX.on = v; try { localStorage.setItem('sta67fx', v ? '1' : '0'); } catch (x) {} fxLabel(); }
   fxBtn.addEventListener('click', function () { if (POTATO) { toast('Turn off Potato mode first'); return; } fxSet(!FX.on); });
-  fxLabel();
-  addEventListener('keydown', function (e) { if (e.code === 'KeyB' && !POTATO && playing && !(e.target.closest && e.target.closest('input,textarea'))) { fxSet(!FX.on); toast('Bloom + shaders ' + (FX.on ? 'ON' : 'OFF') + ' (B)'); } });
+  fxLabel(); setApply();
+  addEventListener('keydown', function (e) { if (e.code === 'KeyB' && !POTATO && playing && !(e.target.closest && e.target.closest('input,textarea'))) { fxSet(!FX.on); toast('High graphics ' + (FX.on ? 'ON' : 'OFF') + ' (B)'); } });
 
   function resize() {
     var w = stage.clientWidth || window.innerWidth, h = stage.clientHeight || window.innerHeight;
