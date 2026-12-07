@@ -8,7 +8,7 @@ const PUB = path.join(__dirname, 'public');
 const S = 72;
 
 /* ---------------- persistent world ---------------- */
-let world = { seed: (Math.random() * 1e9) | 0, unlocked: [], collected: [], wallets: {}, cars: {}, bounties: [], bans: {} };
+let world = { seed: (Math.random() * 1e9) | 0, unlocked: [], collected: [], wallets: {}, names: {}, cars: {}, bounties: [], bans: {} };
 try { const d = JSON.parse(fs.readFileSync(DATA, 'utf8')); if (d && d.seed) world = Object.assign(world, d); } catch (e) {}
 const unlocked = new Set(world.unlocked), collected = new Set(world.collected), cars = new Map(Object.entries(world.cars || {}));
 let dirty = false;
@@ -16,7 +16,7 @@ if (!Array.isArray(world.bounties)) world.bounties = [];
 if (!world.bans || typeof world.bans !== 'object') world.bans = {};
 function save() {
   if (!dirty) return; dirty = false;
-  try { fs.writeFileSync(DATA, JSON.stringify({ seed: world.seed, unlocked: [...unlocked], collected: [...collected], wallets: world.wallets, cars: Object.fromEntries(cars), bounties: world.bounties, bans: world.bans })); } catch (e) {}
+  try { fs.writeFileSync(DATA, JSON.stringify({ seed: world.seed, unlocked: [...unlocked], collected: [...collected], wallets: world.wallets, names: world.names, cars: Object.fromEntries(cars), bounties: world.bounties, bans: world.bans })); } catch (e) {}
 }
 setInterval(save, 10000);
 
@@ -194,6 +194,12 @@ setInterval(() => { const now = Date.now(); for (const d of duels.slice()) if (n
 
 /* ---------------- messages ---------------- */
 function num(v) { return typeof v === 'number' && isFinite(v) ? v : 0; }
+function leaderboard(c) {
+  const names = world.names || {};
+  return Object.keys(world.wallets).filter(t => (world.wallets[t] | 0) > 0 && !world.bans[t] && names[t])
+    .sort((a, b) => world.wallets[b] - world.wallets[a]).slice(0, 10)
+    .map(t => ({ n: names[t], v: world.wallets[t] | 0, me: t === c.token ? 1 : 0 }));
+}
 function onMsg(c, m) {
   c.seen = Date.now();
   switch (m.t) {
@@ -202,6 +208,7 @@ function onMsg(c, m) {
       if (world.bans[c.token]) { send(c, { t: 'banned' }); setTimeout(() => { try { c.socket.destroy(); } catch (e) {} }, 300); break; }
       c.cap = !!m.admin; c.admin = c.cap;   // admin mode is opened by the /addmode url; it is NOT password protected
       if (world.wallets[c.token] === undefined) world.wallets[c.token] = 0;
+      if (!world.names) world.names = {}; if (world.names[c.token] !== c.name) { world.names[c.token] = c.name; dirty = true; }
       c.ready = true;
       send(c, { t: 'welcome', id: c.id, seed: world.seed, unlocked: [...unlocked], collected: [...collected], cash: world.wallets[c.token],
         cars: [...cars].map(([id, k]) => Object.assign({ id }, k)), players: playersList(c) });
@@ -209,7 +216,8 @@ function onMsg(c, m) {
       break;
     }
     case 'p': c.x = num(m.x); c.y = num(m.y); c.z = num(m.z); c.yaw = num(m.yaw); c.d = m.d || null; c.f = num(m.f); c.mv = num(m.mv); c.ins = m.ins ? 1 : 0; break;
-    case 'name': c.name = String(m.name || 'Guest').slice(0, 16); break;
+    case 'name': c.name = String(m.name || 'Guest').slice(0, 16); if (c.token) { if (!world.names) world.names = {}; world.names[c.token] = c.name; dirty = true; } break;
+    case 'lb': send(c, { t: 'lb', list: leaderboard(c) }); break;
     case 'carEnter': {
       const id = String(m.id), car = cars.get(id) || { x: num(m.x), z: num(m.z), yaw: num(m.yaw), col: num(m.col), driver: null };
       if (car.driver && car.driver !== c.id && clients.has(car.driver)) { send(c, { t: 'carDeny', id }); break; }
