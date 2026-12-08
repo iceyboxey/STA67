@@ -359,6 +359,7 @@
           <div class="srow"><label>Time of day</label><div class="seg" id="set-tod"><button type="button" data-v="cycle">Cycle</button><button type="button" data-v="day">Always day</button><button type="button" data-v="night">Always night</button></div></div>
           <div class="srow"><label>Invert look Y</label><button class="btn sm" id="set-inv" type="button">Off</button></div>
           <div class="srow"><label>Lens flare</label><button class="btn sm" id="set-flare" type="button">On</button></div>
+          <div class="srow"><label>Car crash physics</label><button class="btn sm" id="set-crash" type="button">Off</button></div>
           <div class="srow"><label>Shadows</label><button class="btn sm" id="set-shad" type="button">On</button></div>
           <div class="srow"><label>Defaults</label><button class="btn sm" id="set-reset" type="button">Reset all settings</button></div>
         </div>
@@ -394,6 +395,7 @@
             <li><b>Day and night.</b> A full cycle every 7 minutes, with stars, a moon, lit windows and street lamps.</li>
             <li><b>Bank heist.</b> Drill the vault, grab up to $21,000, and survive six stars.</li>
             <li><b>Sound.</b> Sirens, plane engines, ambience, crickets and a master volume.</li>
+            <li><b>Car crash physics (Settings).</b> Hard hits crumple the body, scorch the paint, cut engine power and can wreck the car.</li>
             <li><b>New sky and lens flare.</b> Clouds, a sun disc and a flare you can look straight into.</li>
             <li><b>PvP arena, bounties and duels</b> with real money on the line.</li>
           </ul>
@@ -1479,6 +1481,23 @@
   var dBody = new THREE.InstancedMesh(carBodyGeo, iBody.material, CAR_MAX), dCabin = new THREE.InstancedMesh(carCabinGeo, iCabin.material, CAR_MAX), dusterOn = false;
   [dBody, dCabin].forEach(function (m) { m.frustumCulled = false; m.count = 0; world.add(m); });
   dBody.castShadow = true; dCabin.castShadow = true; dBody.receiveShadow = true;
+  // dents: two per car, in car space (x, z, radius, depth). The vertex shader pushes the body inward around each one.
+  function dentAttach(m) {
+    if (!m.userData.dA) { m.userData.dA = new THREE.InstancedBufferAttribute(new Float32Array(CAR_MAX * 4), 4); m.userData.dB = new THREE.InstancedBufferAttribute(new Float32Array(CAR_MAX * 4), 4); m.userData.dA.setUsage(THREE.DynamicDrawUsage); m.userData.dB.setUsage(THREE.DynamicDrawUsage); }
+    if (m.geometry.index && m.geometry.attributes.dentA === undefined && m.geometry === carBodyGeo || m.geometry === carCabinGeo) m.geometry = m.geometry.clone();
+    m.geometry.setAttribute('dentA', m.userData.dA); m.geometry.setAttribute('dentB', m.userData.dB);
+  }
+  function dentPatch(mat) {
+    mat.onBeforeCompile = function (sh) {
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 dentA; attribute vec4 dentB; varying float vDent;\n' +
+        'vec4 dentP(vec3 p, vec4 d) { if (d.z < 0.01 || d.w < 0.001) return vec4(0.0); vec3 c = vec3(d.x, 0.75, d.y); vec3 q = p - c; float f = exp(-dot(q, q) / (d.z * d.z)); vec3 dir = normalize(vec3(-d.x, 0.0, -d.y) + vec3(0.0001));' +
+        ' float rough = 1.0 + 0.35 * sin(p.y * 11.0 + p.x * 7.0) * sin(p.z * 9.0); return vec4(dir * d.w * f * rough, f * min(1.0, d.w * 3.0)); }')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\n vec4 dtA = dentP(position, dentA); vec4 dtB = dentP(position, dentB); transformed += dtA.xyz + dtB.xyz; vDent = min(1.0, dtA.w + dtB.w);');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vDent;').replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb *= 1.0 - 0.5 * vDent;');
+    };
+    mat.needsUpdate = true;
+  }
+  [iBody, lBody, dBody, iCabin, lCabin, dCabin].forEach(dentAttach); dentPatch(iBody.material); dentPatch(iCabin.material);
   function strHash(t) { t = String(t); var h = 2166136261; for (var i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
 
   // BMW M4 GT3 (decimated from the supplied FBX): paint tinted per car, the rest and the wheels keep vertex colours
@@ -1498,11 +1517,12 @@
     if (j.lod) { lBody.geometry = carGeo(j.lod.body, false); lCabin.geometry = carGeo(j.lod.cab, true); lWheel.geometry = carGeo(j.lod.wheel, true); carLod = true; }
     [[iCabin, 0.35, 0.2], [iWheel, 0.75, 0.1]].forEach(function (a) { var m = a[0].material; m.vertexColors = true; m.color.set(0xffffff); m.roughness = a[1]; m.metalness = a[2]; m.needsUpdate = true; });
     iBody.material.roughness = 0.35; iBody.material.metalness = 0.08; iBody.material.needsUpdate = true;
+    [iBody, lBody, iCabin, lCabin].forEach(dentAttach);
     carModelOn = true;
   }
   var carModelOn = false;
   function applyDuster(j) {
-    dBody.geometry = carGeo(j.body, false); dCabin.geometry = carGeo(j.cab, true); dusterOn = true;
+    dBody.geometry = carGeo(j.body, false); dCabin.geometry = carGeo(j.cab, true); dentAttach(dBody); dentAttach(dCabin); dusterOn = true;
   }
   function makeCar(x, z, yaw, color, id) {
     var c = { id: id, x: x, z: z, yaw: yaw, vx: 0, vz: 0, w: 0, color: color, awake: false, driver: false, pristine: true,
@@ -1529,6 +1549,7 @@
     if (thr > 0.02) { if (u < -0.6) Fb = thr * 9000; else Fe = Math.min(CM.fmax, CM.pw / Math.max(au, 4)) * thr; }
     else if (thr < -0.02) { if (u > 0.6) Fb = -thr * 11500; else if (u > -10) Fe = CM.frev * thr; }
     if (!hb) Fe = clampN(Fe, -4700, 4700 + Math.max(0, 3 - au) * 900); // traction control: never spin the rear tyres
+    if (c.dmg && SET.crash) Fe *= c.dmg >= 1.5 ? 0 : 1 - c.dmg * 0.35;   // crash damage cuts engine power; wrecked cars are dead
     var N = CM.m * 9.81 * 0.5, mu = CM.mu;
     var Fxf = clampN(-0.62 * Fb * sgn, -mu * N, mu * N);
     var Fxr = Fe - 0.38 * Fb * sgn;
@@ -1566,6 +1587,18 @@
     c.brakeOn = Fb > 0.1 || hb; c.throttle = Math.abs(thr);
   }
 
+  function crashDmg(c, v, hx, hz) {
+    if (!SET.crash || v < 3) return;
+    var d = (v - 3) * 0.06, was = c.dmg || 0, sn = Math.sin(c.yaw), cs = Math.cos(c.yaw), rx = hx - c.x, rz = hz - c.z, lx = rx * cs - rz * sn, lz = rx * sn + rz * cs;
+    c.dmg = was + d;
+    if (lz > 0) c.crF = Math.min(1, (c.crF || 0) + d); else c.crB = Math.min(1, (c.crB || 0) + d);
+    if (Math.abs(lx) / 0.9 > Math.abs(lz) / 2.15) lx = lx < 0 ? -0.9 : 0.9; else lz = lz < 0 ? -2.15 : 2.15;   // snap the hit onto the body outline
+    var dp = Math.min(0.45, (v - 3) * 0.035), rad = Math.min(1.2, 0.5 + v * 0.045), ds = c.dents || (c.dents = []), k, near = null;
+    for (k = 0; k < ds.length; k++) if ((ds[k].x - lx) * (ds[k].x - lx) + (ds[k].z - lz) * (ds[k].z - lz) < 0.64) near = ds[k];
+    if (near) { near.d = Math.min(0.55, near.d + dp * 0.6); near.r = Math.max(near.r, rad); }
+    else { ds.push({ x: lx, z: lz, r: rad, d: dp }); if (ds.length > 2) ds.shift(); }
+    if (was < 1.5 && c.dmg >= 1.5 && c === driving) toast('Your car is wrecked!');
+  }
   function hitStatic(c, cxp, czp, nx, nz, pen) {
     c.x += nx * pen; c.z += nz * pen;
     var rx = cxp - nx * CR - c.x, rz = czp - nz * CR - c.z;
@@ -1577,6 +1610,7 @@
     var Jt = clampN(-vt / (1 / CM.m + ct * ct / CM.I), -0.4 * J, 0.4 * J);
     c.vx += Jt * tx / CM.m; c.vz += Jt * tz / CM.m; c.w += Jt * ct / CM.I;
     if (-vn > hitMax) hitMax = -vn;
+    crashDmg(c, -vn, cxp - nx * CR, czp - nz * CR);
   }
   function hitCars(a, b, px, pz, nx, nz, pen) {
     a.x += nx * pen * 0.5; a.z += nz * pen * 0.5; b.x -= nx * pen * 0.5; b.z -= nz * pen * 0.5;
@@ -1590,6 +1624,7 @@
     a.vx += J * nx / CM.m; a.vz += J * nz / CM.m; a.w += J * cra / CM.I;
     b.vx -= J * nx / CM.m; b.vz -= J * nz / CM.m; b.w -= J * crb / CM.I;
     if (-vn > hitMax) hitMax = -vn;
+    crashDmg(a, -vn, px, pz); crashDmg(b, -vn, px, pz);
   }
   function carCollide(c, cols) {
     var sn = Math.sin(c.yaw), cs = Math.cos(c.yaw), i, k, o, R = CR;
@@ -1759,6 +1794,7 @@
   /* instanced rendering for every car in range */
   var cm4 = new THREE.Matrix4(), cwm = new THREE.Matrix4(), clm = new THREE.Matrix4();
   var cq = new THREE.Quaternion(), cqw = new THREE.Quaternion(), ce = new THREE.Euler(), cwe = new THREE.Euler();
+  var csc = new THREE.Vector3(), cmb = new THREE.Matrix4(), cChar = new THREE.Color(0x1b1b1d);
   var cp3 = new THREE.Vector3(), cwp = new THREE.Vector3(), cone = new THREE.Vector3(1, 1, 1), ccol = new THREE.Color();
   var WHEELP = [[0.794, 0.318, 1.352], [-0.794, 0.318, 1.352], [0.783, 0.335, -1.352], [-0.783, 0.335, -1.352]];
   var LIGHTP = [[0.62, 0.72, 2.17], [-0.62, 0.72, 2.17], [0.5, 0.71, -2.27], [-0.5, 0.71, -2.27]];
@@ -1781,8 +1817,18 @@
       c.tp = (c.tp || 0) + (-Math.atan2(hF - hB, 4.2) - (c.tp || 0)) * 0.3; c.tr = (c.tr || 0) + (Math.atan2(hL - hR, 2.0) - (c.tr || 0)) * 0.3;
       ce.set(c.pitchV + c.tp, c.yaw, c.rollV + c.tr, 'YXZ'); cq.setFromEuler(ce);
       cp3.set(c.x, cyy, c.z); cm4.compose(cp3, cq, cone);
-      B.setMatrixAt(jj, cm4); ccol.setHex(c.color); B.setColorAt(jj, ccol);
-      Cb.setMatrixAt(jj, cm4);
+      ccol.setHex(c.color);
+      if (SET.crash && c.dmg) {   // crumpled body: shorter, lower, nose or tail dipped, charred paint
+        var cF = c.crF || 0, cB = c.crB || 0, dk = Math.min(0.75, c.dmg * 0.5);
+        ce.set(c.pitchV + c.tp + (cF - cB) * 0.05, c.yaw, c.rollV + c.tr + Math.min(0.06, c.dmg * 0.04) * (strHash(c.id) % 2 ? 1 : -1), 'YXZ'); cq.setFromEuler(ce);
+        csc.set(1, 1, 1);
+        cmb.compose(cp3, cq, csc); ccol.lerp(cChar, dk);
+        B.setMatrixAt(jj, cmb); Cb.setMatrixAt(jj, cmb);
+      } else { B.setMatrixAt(jj, cm4); Cb.setMatrixAt(jj, cm4); }
+      B.setColorAt(jj, ccol);
+      var dq = jj * 4, dsl = SET.crash && c.dents ? c.dents : null, d0 = dsl && dsl[0], d1 = dsl && dsl[1], aA = B.userData.dA.array, aB = B.userData.dB.array, cA = Cb.userData.dA.array, cB2 = Cb.userData.dB.array;
+      aA[dq] = cA[dq] = d0 ? d0.x : 0; aA[dq + 1] = cA[dq + 1] = d0 ? d0.z : 0; aA[dq + 2] = cA[dq + 2] = d0 ? d0.r : 0; aA[dq + 3] = cA[dq + 3] = d0 ? d0.d : 0;
+      aB[dq] = cB2[dq] = d1 ? d1.x : 0; aB[dq + 1] = cB2[dq + 1] = d1 ? d1.z : 0; aB[dq + 2] = cB2[dq + 2] = d1 ? d1.r : 0; aB[dq + 3] = cB2[dq + 3] = d1 ? d1.d : 0;
       for (k = 0; k < 4; k++) {
         cwe.set(c.spin, k < 2 ? c.steer : 0, 0, 'YXZ'); cqw.setFromEuler(cwe);
         if (carModelOn && (k & 1)) cqw.multiply(qFlip);
@@ -1803,6 +1849,7 @@
     iBody.instanceMatrix.needsUpdate = iCabin.instanceMatrix.needsUpdate = iWheel.instanceMatrix.needsUpdate = iLight.instanceMatrix.needsUpdate = true;
     lBody.instanceMatrix.needsUpdate = lCabin.instanceMatrix.needsUpdate = lWheel.instanceMatrix.needsUpdate = true;
     if (iBody.instanceColor) iBody.instanceColor.needsUpdate = true;
+    [iBody, lBody, dBody, iCabin, lCabin, dCabin].forEach(function (m) { m.userData.dA.needsUpdate = true; m.userData.dB.needsUpdate = true; });
     if (lBody.instanceColor) lBody.instanceColor.needsUpdate = true;
     if (iLight.instanceColor) iLight.instanceColor.needsUpdate = true;
   }
@@ -3547,7 +3594,7 @@
   try { if (ADMIN_URL) localStorage.setItem('sta67_admin', '1'); else if (localStorage.getItem('sta67_admin') === '1') ADMIN_URL = true; } catch (e) {}   // enter /addmode once and this browser keeps admin
 
   /* ---- settings (saved in this browser) ---- */
-  var SET = { vol: 100, sens: 100, fov: 65, tod: 'cycle', inv: 0, flare: 1, shad: 1 };
+  var SET = { vol: 100, sens: 100, fov: 65, tod: 'cycle', inv: 0, flare: 1, shad: 1, crash: 0 };
   try { var sv = JSON.parse(localStorage.getItem('sta67set') || 'null'); if (sv) for (var sk in SET) if (sv[sk] !== undefined) SET[sk] = sv[sk]; } catch (e) {}
   function setSave() { try { localStorage.setItem('sta67set', JSON.stringify(SET)); } catch (e) {} }
   function setApply() {
@@ -3590,10 +3637,10 @@
     function bindRange(id, key, out, fmtv) { var el = $(id), o = $(out); el.value = SET[key]; o.textContent = fmtv(SET[key]); el.addEventListener('input', function () { SET[key] = +el.value; o.textContent = fmtv(SET[key]); setSave(); setApply(); }); }
     bindRange('set-vol', 'vol', 'o-vol', function (v) { return v + '%'; }); bindRange('set-sens', 'sens', 'o-sens', function (v) { return (v / 100).toFixed(2) + 'x'; }); bindRange('set-fov', 'fov', 'o-fov', function (v) { return v + '°'; });
     function bindTog(id, key) { var el = $(id); function lab() { el.textContent = SET[key] ? 'On' : 'Off'; } lab(); el.addEventListener('click', function () { SET[key] = SET[key] ? 0 : 1; lab(); setSave(); setApply(); }); }
-    bindTog('set-inv', 'inv'); bindTog('set-flare', 'flare'); bindTog('set-shad', 'shad');
+    bindTog('set-inv', 'inv'); bindTog('set-flare', 'flare'); bindTog('set-shad', 'shad'); bindTog('set-crash', 'crash');
     var seg = $('set-tod'); function segLab() { Array.prototype.forEach.call(seg.children, function (b) { b.classList.toggle('on', b.getAttribute('data-v') === SET.tod); }); }
     segLab(); Array.prototype.forEach.call(seg.children, function (b) { b.addEventListener('click', function () { SET.tod = b.getAttribute('data-v'); segLab(); setSave(); setApply(); }); });
-    $('set-reset').addEventListener('click', function () { SET.vol = 100; SET.sens = 100; SET.fov = 65; SET.tod = 'cycle'; SET.inv = 0; SET.flare = 1; SET.shad = 1; setSave(); setApply(); $('set-vol').value = 100; $('o-vol').textContent = '100%'; $('set-sens').value = 100; $('o-sens').textContent = '1.00x'; $('set-fov').value = 65; $('o-fov').textContent = '65°'; segLab(); ['set-inv', 'set-flare', 'set-shad'].forEach(function (i) { $(i).textContent = i === 'set-inv' ? 'Off' : 'On'; }); toast('Settings reset'); });
+    $('set-reset').addEventListener('click', function () { SET.vol = 100; SET.sens = 100; SET.fov = 65; SET.tod = 'cycle'; SET.inv = 0; SET.flare = 1; SET.shad = 1; SET.crash = 0; setSave(); setApply(); $('set-vol').value = 100; $('o-vol').textContent = '100%'; $('set-sens').value = 100; $('o-sens').textContent = '1.00x'; $('set-fov').value = 65; $('o-fov').textContent = '65°'; segLab(); ['set-inv', 'set-flare', 'set-shad', 'set-crash'].forEach(function (i) { $(i).textContent = (i === 'set-inv' || i === 'set-crash') ? 'Off' : 'On'; }); toast('Settings reset'); });
     setApply();
     // animated backdrop: stars, drifting snow and a lit skyline that parallaxes with the mouse
     var cv = $('menufx'), g = cv.getContext && cv.getContext('2d'), W = 0, H = 0, flakes = [], starsA = [], bl = [], mx = 0, my = 0, tm = 0;
