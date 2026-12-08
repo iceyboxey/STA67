@@ -288,6 +288,14 @@ function onMsg(c, m) {
       setTimeout(() => { try { t.socket.destroy(); } catch (e) {} }, 400);
       break;
     }
+    case 'rename': {
+      const t = clients.get(m.to | 0);
+      if (!c.admin || !t || t.cap) break;
+      const nn = 'Guest' + (100 + Math.floor(Math.random() * 900));
+      const old = t.name; t.name = nn; if (t.token) { if (!world.names) world.names = {}; world.names[t.token] = nn; dirty = true; }
+      send(t, { t: 'renamed', name: nn }); news(old + ' was renamed to ' + nn);
+      break;
+    }
     case 'banList': if (c.admin) send(c, { t: 'bans', list: banList() }); break;
     case 'unban': {
       if (!c.admin) break;
