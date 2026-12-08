@@ -589,8 +589,8 @@
     for (i = 0; i < FLATR.length; i++) { r = FLATR[i]; m *= smooth01((rectD(x, z, r[0], r[1], r[2], r[3]) - 12) / 70); if (m <= 0) return 0; }
     var reg = smooth01((vnoise(x / 300 + 7.7, z / 300 + 2.2) - 0.22) / 0.14);
     if (reg <= 0) return 0;
-    var n = vnoise(x / 90 + 3.3, z / 90 + 9.1) * 0.65 + vnoise(x / 34 + 1.7, z / 34 + 5.9) * 0.35;
-    return (n - 0.5) * 2 * 9 * reg * m;
+    var n = vnoise(x / 130 + 3.3, z / 130 + 9.1) * 0.75 + vnoise(x / 55 + 1.7, z / 55 + 5.9) * 0.25;
+    return smooth01((n - 0.42) / 0.4) * 3.2 * reg * m;   // gentle rolling hills only: never below street level, no pits
   }
   function makeHill(cx, cz, type, cols, houses) {
     if (cx >= 4 && cx <= 9 && cz >= 0 && cz <= 2) return null;
@@ -737,7 +737,7 @@
   }
   var groundTex = { pave: makeGroundTex('pave'), grass: makeGroundTex('grass'), park: makeGroundTex('park') };
   var groundMat = {};
-  Object.keys(groundTex).forEach(function (k) { groundMat[k] = new THREE.MeshStandardMaterial({ map: groundTex[k], roughness: 1, metalness: 0 }); });
+  Object.keys(groundTex).forEach(function (k) { groundMat[k] = new THREE.MeshStandardMaterial({ map: groundTex[k], roughness: 1, metalness: 0 }); groundMat[k].userData.roads = true; });
   groundMat.apron = new THREE.MeshStandardMaterial({ color: 0x8e9298, roughness: 0.95, metalness: 0 });
   var groundGeo = new THREE.PlaneGeometry(S, S);
   groundGeo.rotateX(-Math.PI / 2);
@@ -907,7 +907,7 @@
     { n: [1, 0],  pt: function (a, o) { return [S - o, a]; } }
   ];
   var PAL = [0xcfc8bb, 0xb9b2a6, 0xa9b4bd, 0xc9a98a, 0xb97a62, 0x9fb0a4, 0xd8d2c4, 0x8f99a3, 0xc7b88c];
-  var CARCOL = [0xc0392b, 0x2c6fbb, 0xe8e8e8, 0x2b2f33, 0xd9a21b, 0x3b8f5a, 0x8e8e93, 0x7a3b8f];
+  var CARCOL = [0xe0201b, 0x1f6fe0, 0xf2f2f2, 0x1a1c20, 0xffc21a, 0x1fb35a, 0xff7a12, 0x8a3fd0, 0x14b8c9, 0xe8478b, 0x7bd62e, 0x8a1f2d];
   var LAMPS = ['ParkLight-4', 'ParkLight-4', 'ParkLight-1', 'ParkLight-5', 'ParkLight-2', 'ParkLight-3'];
   var TREES = ['Tree-1', 'Tree-2'];
   // house-local collision data (metres, house scale already applied), origin = model origin
@@ -1497,7 +1497,7 @@
     iWheel.geometry.dispose(); iWheel.geometry = carGeo(j.wheel, true);
     if (j.lod) { lBody.geometry = carGeo(j.lod.body, false); lCabin.geometry = carGeo(j.lod.cab, true); lWheel.geometry = carGeo(j.lod.wheel, true); carLod = true; }
     [[iCabin, 0.35, 0.2], [iWheel, 0.75, 0.1]].forEach(function (a) { var m = a[0].material; m.vertexColors = true; m.color.set(0xffffff); m.roughness = a[1]; m.metalness = a[2]; m.needsUpdate = true; });
-    iBody.material.roughness = 0.3; iBody.material.metalness = 0.45; iBody.material.needsUpdate = true;
+    iBody.material.roughness = 0.35; iBody.material.metalness = 0.08; iBody.material.needsUpdate = true;
     carModelOn = true;
   }
   var carModelOn = false;
@@ -1775,8 +1775,11 @@
       if (dusterOn && c.kd === undefined) c.kd = strHash(c.id) % 3 === 0 ? 1 : 0;
       du = dusterOn && c.kd === 1;
       nr = !carLod || dd < 48 * 48; B = du ? dBody : nr ? iBody : lBody; Cb = du ? dCabin : nr ? iCabin : lCabin; Wh = nr ? iWheel : lWheel; jj = du ? nd++ : nr ? na++ : nb++;
-      ce.set(c.pitchV, c.yaw, c.rollV, 'YXZ'); cq.setFromEuler(ce);
-      var cfx = Math.sin(c.yaw) * 2.2, cfz = Math.cos(c.yaw) * 2.2, cyy = Math.max(terrainH(c.x, c.z), terrainH(c.x + cfx, c.z + cfz), terrainH(c.x - cfx, c.z - cfz));
+      var cfx = Math.sin(c.yaw) * 2.1, cfz = Math.cos(c.yaw) * 2.1, clx = Math.cos(c.yaw) * 1.0, clz = -Math.sin(c.yaw) * 1.0;
+      var hF = terrainH(c.x + cfx, c.z + cfz), hB = terrainH(c.x - cfx, c.z - cfz), hL = terrainH(c.x + clx, c.z + clz), hR = terrainH(c.x - clx, c.z - clz);
+      var cyy = (hF + hB + hL + hR) * 0.25;
+      c.tp = (c.tp || 0) + (-Math.atan2(hF - hB, 4.2) - (c.tp || 0)) * 0.3; c.tr = (c.tr || 0) + (Math.atan2(hL - hR, 2.0) - (c.tr || 0)) * 0.3;
+      ce.set(c.pitchV + c.tp, c.yaw, c.rollV + c.tr, 'YXZ'); cq.setFromEuler(ce);
       cp3.set(c.x, cyy, c.z); cm4.compose(cp3, cq, cone);
       B.setMatrixAt(jj, cm4); ccol.setHex(c.color); B.setColorAt(jj, ccol);
       Cb.setMatrixAt(jj, cm4);
@@ -1806,7 +1809,7 @@
 
 
   /* ---- NPC drivers: traffic that drives itself along the street grid (right-hand lanes) ---- */
-  var AI_MAX = POTATO ? 5 : coarse ? 10 : 18, aiT = 0, aiCount = 0, AI_COL = [0xd8d8d8, 0x2b2b33, 0x7a1f2b, 0x1f4d7a, 0xc9a227, 0x2d6a4f, 0xe8e8e8, 0x6b4e9b];
+  var AI_MAX = POTATO ? 5 : coarse ? 10 : 18, aiT = 0, aiCount = 0, AI_COL = [0xf2f2f2, 0x1a1c20, 0xd62828, 0x1f6fe0, 0xffc21a, 0x1fb35a, 0xff7a12, 0x8a3fd0];
   var AI_SKIN = [0xf1c27d, 0xe0ac69, 0xc68642, 0x8d5524, 0xffdbac];
   var aiHead = new THREE.InstancedMesh(new THREE.BoxGeometry(0.22, 0.24, 0.22), new THREE.MeshLambertMaterial({ color: 0xffffff }), 24);
   var aiTors = new THREE.InstancedMesh(new THREE.BoxGeometry(0.44, 0.5, 0.26), new THREE.MeshLambertMaterial({ color: 0xffffff }), 24);
@@ -2438,7 +2441,7 @@
       if (dx * dx + dz * dz < 2.4 * 2.4) { label = 'Leave house'; nearTarget = 'exit'; }
     } else {
       var d = findDoor(), pln = findPlane();
-      if (pln) { label = 'Fly this plane'; nearTarget = { plane: pln }; }
+      if (pln) { label = pln.kind === 'heli' ? 'Fly the helicopter' : 'Fly this plane'; nearTarget = { plane: pln }; }
       else if (findHeist()) { label = 'Drill the vault (bank heist)'; nearTarget = { heist: true }; }
       else if (d) { label = unlocked.has(d.seed) ? 'Enter house' : 'Pick the lock'; nearTarget = d; }
       else { var cr = findCar(); if (cr) { label = 'Drive this car'; nearTarget = cr; } else { var bd2 = findBody(); if (bd2 && !net.on) { label = 'Pick up body'; nearTarget = { body: bd2 }; } } }
@@ -3414,6 +3417,7 @@
       case 'bountyErr': toast(String(m.text || 'Bounty failed').slice(0, 80)); break;
       case 'lb': if (window.__lbRender) window.__lbRender(m.list || []); break;
       case 'cash': if (adminOn) adminBackup = m.v; else cashTotal = m.v; setCashUI(); break;
+      case 'renamed': netName = String(m.name || netName).slice(0, 16); try { localStorage.setItem('sta67_name', netName); } catch (e) {} var pnE = $('pname'); if (pnE) pnE.value = netName; toast('An admin changed your name to ' + netName); break;
       case 'banned': showBanned(); break;
       case 'bans': banList = m.list || []; break;
       case 'car': c = carsById.get(m.id); if (c && c.remote) c.netT = { x: m.x, z: m.z, yaw: m.yaw, vx: m.vx, vz: m.vz, w: m.w }; break;
@@ -4179,21 +4183,23 @@
     m.onBeforeCompile = function (sh) {
       var f = sh.fragmentShader, key = '#include <normal_fragment_maps>';
       if (f.indexOf(key) < 0) return;
-      sh.uniforms.uSnow = snowU;
+      sh.uniforms.uSnow = snowU; var roadsOn = !!m.userData.roads, carS = !!m.userData.carSnow;
       sh.fragmentShader = 'uniform float uSnow;\n' + f.replace(key, key + `
         {
           vec3 wpS = cameraPosition + (-vViewPosition) * mat3(viewMatrix);
           vec3 upS = normalize(mat3(viewMatrix) * vec3(0.0, 1.0, 0.0));
-          float kS = smoothstep(0.3, 0.75, dot(normalize(normal), upS));
+          float kS = smoothstep(${carS ? '0.8' : '0.3'}, ${carS ? '0.97' : '0.75'}, dot(normalize(normal), upS));
           float nzS = fract(sin(dot(floor(wpS.xz * 2.0), vec2(12.9898, 78.233))) * 43758.5453);
           float cvS = clamp(uSnow * 1.5 - nzS * 0.5, 0.0, 1.0);
-          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.94, 0.96, 1.0), cvS * (0.25 + 0.75 * kS));
+          float roadK = 0.0;
+          ` + (roadsOn ? `{ float eS = min(min(vUv.x, 1.0 - vUv.x), min(vUv.y, 1.0 - vUv.y)) * ${S}.0; roadK = 1.0 - smoothstep(${ASPH - 0.35}, ${ASPH - 0.05}, eS); }` : '') + `
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.94, 0.96, 1.0), cvS * (${carS ? '0.0 + 0.5 * kS' : '0.25 + 0.75 * kS'}) * (1.0 - 0.92 * roadK));
         }`);
     };
     m.needsUpdate = true;
   }
   function snowifyGroup(g) { g.traverse(function (o) { if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(snowify); }); }
-  [iBody, lBody, dBody, iWheel, lWheel].forEach(function (m) { if (m) snowify(m.material); });
+  [iWheel, lWheel].forEach(function (m) { if (m) snowify(m.material); });   // car paint is left out of the snow shader so it always shows its real colour
   function snowCoverTick(dt) {
     if (!playing) return;
     if (snowCover < 1) { snowCover = Math.min(1, snowCover + dt / 240); snowU.value = snowCover; if (snowCover >= 1 && !snowDone) { snowDone = true; toast('Everything is white. Merry Christmas!'); } }
@@ -4501,7 +4507,8 @@
     return null;
   }
   function enterPlane(pl) {
-    flyP = pl; pl.thrT = 0; pl.v = 0; $('lever').hidden = false; keys = {}; visual.visible = false; planeHint = 9;
+    flyP = pl; pl.thrT = 0; pl.v = 0; $('lever').hidden = pl.kind === 'heli'; keys = {}; visual.visible = false; planeHint = pl.kind === 'heli' ? 0 : 9;
+    if (pl.kind === 'heli') { toast(touchMode ? 'Stick: fly and turn. Jump: up. Run: down' : 'Space up   Shift down   W/S forward/back   A/D turn   E exit (land first)'); return; }
     toast(touchMode ? 'Throttle lever on the right. Stick: pitch + bank. Jump: brake' : 'Throttle lever on the right (or Up/Down). W/S nose  A/D bank  Space brake  E exit');
   }
   function exitPlane() {
@@ -4509,13 +4516,14 @@
     if (!pl.onGround || pl.v > 6) { toast('Land and slow down first'); return; }
     var lx = Math.cos(pl.yaw), lz = -Math.sin(pl.yaw);
     pos.set(pl.x + lx * 4.5, 0, pl.z + lz * 4.5); vel.set(0, 0, 0); onGround = true; player.position.copy(pos);
-    visual.visible = true; flyP = null; fhud.hidden = true; $('lever').hidden = true; facing = pl.yaw + Math.PI / 2; yaw = pl.yaw + Math.PI; pitch = 0.4; pl.v = 0; pl.thrT = 0;
+    visual.visible = true; flyP = null; fhud.hidden = true; $('lever').hidden = true; facing = pl.yaw + Math.PI / 2; yaw = pl.yaw + Math.PI; pitch = 0.4; pl.v = 0; pl.thrT = 0; pl.vy = 0;
   }
   function planeCrash(pl) {
     c4Boom(pl.x, pl.y, pl.z); shake = 1; pl.dead = true; pl.g.visible = false; pl.respawn = 50;
     if (flyP === pl) { flyP = null; visual.visible = true; fhud.hidden = true; $('lever').hidden = true; pos.set(pl.x + 3, 0, pl.z); vel.set(0, 0, 0); onGround = true; player.position.copy(pos); toast('CRASH!'); hurt(55); }
   }
   function planeStep(dt) {
+    if (flyP.kind === 'heli') { heliStep(dt); return; }
     var pl = flyP, v = pl.v, st, f, i, b, cols, ctl, pitchIn, rollIn, brake;
     pitchIn = (keys.KeyS ? 1 : 0) - (keys.KeyW ? 1 : 0); rollIn = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0); brake = !!(keys.Space || touchJump);
     if (Math.hypot(jstick.x, jstick.y) > 0.1) { pitchIn = -jstick.y; rollIn = jstick.x; }
@@ -4562,6 +4570,62 @@
     }
     for (i = 0; i < npcs.length; i++) { var n = npcs[i]; if (!n.pts || n.state !== 'walk') continue; var ex = n.pts[NM * 3] - pl.x, ez = n.pts[NM * 3 + 2] - pl.z; if (pl.y < 4 && v > 4 && ex * ex + ez * ez < 9) { npcHit(n, fx * v, 4, fz * v, true); crime(1.2); } }
   }
+
+  /* ================= HELICOPTERS: Space up, Shift down, W/S forward/back, A/D turn ================= */
+  var HELI_COLS = [0x2a2f38, 0xd9382c, 0xf0f0f0, 0x2f6fd1];
+  function heliMesh(col) {
+    var g = new THREE.Group(), body = new THREE.MeshStandardMaterial({ color: col, roughness: 0.45, metalness: 0.35 }), dk = new THREE.MeshStandardMaterial({ color: 0x1d1f23, roughness: 0.7 }), glass = new THREE.MeshStandardMaterial({ color: 0x8fc4e8, roughness: 0.1, metalness: 0.5, transparent: true, opacity: 0.75 }), acc = new THREE.MeshStandardMaterial({ color: 0xf2c230, roughness: 0.5 });
+    function part(m, sx, sy, sz, x, y, z) { var q = new THREE.Mesh(planeBox, m); q.scale.set(sx, sy, sz); q.position.set(x, y, z); q.castShadow = true; g.add(q); return q; }
+    part(body, 2.3, 1.9, 3.6, 0, 0, 0.2); part(glass, 2.0, 1.3, 1.3, 0, 0.1, 2.3); part(body, 1.7, 0.5, 1.0, 0, -0.55, 2.2);
+    part(body, 0.55, 0.6, 5.2, 0, 0.45, -3.5); part(body, 0.14, 1.5, 1.0, 0, 1.1, -5.9); part(acc, 2.32, 0.18, 3.62, 0, 0.1, 0.2);
+    part(dk, 0.28, 0.55, 0.28, 0, 1.2, 0.2);
+    part(dk, 0.12, 0.12, 4.2, 1.05, -1.05, 0.4); part(dk, 0.12, 0.12, 4.2, -1.05, -1.05, 0.4);
+    part(dk, 0.1, 0.8, 0.1, 1.05, -0.65, 1.6); part(dk, 0.1, 0.8, 0.1, -1.05, -0.65, 1.6); part(dk, 0.1, 0.8, 0.1, 1.05, -0.65, -0.9); part(dk, 0.1, 0.8, 0.1, -1.05, -0.65, -0.9);
+    var rot = new THREE.Group(); rot.position.set(0, 1.55, 0.2);
+    var b1 = new THREE.Mesh(planeBox, dk); b1.scale.set(10, 0.05, 0.38); rot.add(b1); var b2 = new THREE.Mesh(planeBox, dk); b2.scale.set(0.38, 0.05, 10); rot.add(b2); g.add(rot);
+    var tail = new THREE.Group(); tail.position.set(0.3, 1.2, -6.0); var t1 = new THREE.Mesh(planeBox, dk); t1.scale.set(0.05, 2.0, 0.22); tail.add(t1); g.add(tail);
+    g.userData.prop = rot; g.userData.tail = tail; return g;
+  }
+  function makeHeli(i, x, z, free) {
+    var pl = { id: 100 + i, kind: 'heli', x: x, y: 1.1, z: z, hx: x, hz: z, y0: 1.1, yaw0: 0, yaw: 0, pitch: 0, roll: 0, v: 0, vy: 0, thr: 0, thrT: 0, onGround: true, dead: false, respawn: 0, g: heliMesh(HELI_COLS[i % HELI_COLS.length]) };
+    world.add(pl.g); planes.push(pl);
+    if (!free) {
+    var ring = new THREE.Mesh(new THREE.RingGeometry(3.3, 3.7, 40), new THREE.MeshBasicMaterial({ color: 0xffd23f, side: THREE.DoubleSide })); ring.rotation.x = -Math.PI / 2; ring.position.set(x, 0.07, z); world.add(ring);
+    var hm = new THREE.MeshBasicMaterial({ color: 0xffd23f }), h1 = new THREE.Mesh(planeBox, hm), h2 = new THREE.Mesh(planeBox, hm), h3 = new THREE.Mesh(planeBox, hm);
+    h1.scale.set(0.4, 0.02, 2.2); h2.scale.set(0.4, 0.02, 2.2); h3.scale.set(1.6, 0.02, 0.4); h1.position.set(x - 0.8, 0.07, z); h2.position.set(x + 0.8, 0.07, z); h3.position.set(x, 0.07, z); world.add(h1); world.add(h2); world.add(h3);
+    }
+    return pl;
+  }
+  [[520, 125], [560, 125], [600, 125], [148, -92]].forEach(function (q, i) { makeHeli(i, q[0], q[1]); });
+  function heliStep(dt) {
+    var pl = flyP, i, b, cols;
+    var up = ((keys.Space || touchJump) ? 1 : 0) - ((keys.ShiftLeft || keys.ShiftRight || touchRun) ? 1 : 0);
+    var fwd = (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0), turn = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0);
+    if (Math.hypot(jstick.x, jstick.y) > 0.1) { fwd = -jstick.y; turn = jstick.x; }
+    var gnd = terrainH(pl.x, pl.z) + pl.y0;
+    pl.vy += (up * 9 - pl.vy) * Math.min(1, dt * 2.5);
+    pl.y += pl.vy * dt;
+    if (pl.y > 320) { pl.y = 320; pl.vy = Math.min(0, pl.vy); }
+    if (pl.y <= gnd) { if (pl.vy < -11) { planeCrash(pl); return; } pl.y = gnd; pl.vy = Math.max(0, pl.vy); pl.onGround = true; } else pl.onGround = pl.y <= gnd + 0.05;
+    var air = !pl.onGround;
+    pl.v += ((air ? (fwd > 0 ? fwd * 38 : fwd * 14) : 0) - pl.v) * Math.min(1, dt * 1.1);
+    pl.yaw -= turn * 1.3 * dt;
+    pl.pitch += ((air ? -fwd * 0.22 : 0) - pl.pitch) * Math.min(1, dt * 3);
+    pl.roll += ((air ? turn * 0.28 : 0) - pl.roll) * Math.min(1, dt * 3);
+    pl.x += Math.sin(pl.yaw) * pl.v * dt; pl.z += Math.cos(pl.yaw) * pl.v * dt;
+    cols = nearColliders();
+    for (i = 0; i < cols.length; i++) {
+      b = cols[i];
+      if (pl.x > b.x0 - 1.7 && pl.x < b.x1 + 1.7 && pl.z > b.z0 - 1.7 && pl.z < b.z1 + 1.7 && pl.y - 1.0 < b.h) {
+        if (Math.abs(pl.v) > 14) { planeCrash(pl); return; }
+        var dx = pl.x - (b.x0 + b.x1) / 2, dz = pl.z - (b.z0 + b.z1) / 2;
+        if (Math.abs(dx) / (b.x1 - b.x0 + 3.4) > Math.abs(dz) / (b.z1 - b.z0 + 3.4)) pl.x = dx > 0 ? b.x1 + 1.7 : b.x0 - 1.7; else pl.z = dz > 0 ? b.z1 + 1.7 : b.z0 - 1.7;
+        pl.v = 0;
+      }
+    }
+    pl.thr = 0.45 + Math.min(0.5, Math.abs(pl.vy) / 12 + Math.abs(pl.v) / 80);
+    pos.set(pl.x, pl.y, pl.z); player.position.copy(pos);
+  }
   function planeCamera() {
     var pl = flyP, cp = Math.cos(pl.pitch), fx = Math.sin(pl.yaw) * cp, fy = Math.sin(pl.pitch), fz = Math.cos(pl.yaw) * cp;
     if (fpv) {
@@ -4595,16 +4659,18 @@
     var i, pl, cx = camera.position.x, cz = camera.position.z, dx, dz;
     for (i = 0; i < planes.length; i++) {
       pl = planes[i];
-      if (pl.dead) { pl.respawn -= dt; if (pl.respawn <= 0) { pl.dead = false; pl.x = pl.hx; pl.z = pl.hz; pl.y = GEAR_H; pl.yaw = Math.PI / 2; pl.pitch = pl.roll = pl.v = 0; pl.onGround = true; pl.g.visible = true; } continue; }
+      if (pl.dead) { pl.respawn -= dt; if (pl.respawn <= 0) { pl.dead = false; pl.x = pl.hx; pl.z = pl.hz; pl.y = pl.y0 || GEAR_H; pl.yaw = pl.yaw0 !== undefined ? pl.yaw0 : Math.PI / 2; pl.pitch = pl.roll = pl.v = 0; pl.vy = 0; pl.onGround = true; pl.g.visible = true; } continue; }
       dx = pl.x - cx; dz = pl.z - cz;
       pl.g.visible = dx * dx + dz * dz < 600 * 600;
       if (!pl.g.visible) continue;
       pl.g.position.set(pl.x, pl.y, pl.z); pl.g.rotation.set(-pl.pitch, pl.yaw, pl.roll, 'YXZ');
-      pl.g.userData.prop.rotation.z += (flyP === pl ? 10 + pl.thr * 70 : 0) * dt;
+      if (pl.kind === 'heli') { var rs = flyP === pl ? 16 + pl.thr * 14 : 0; pl.g.userData.prop.rotation.y += rs * dt; pl.g.userData.tail.rotation.x += rs * 1.6 * dt; }
+      else pl.g.userData.prop.rotation.z += (flyP === pl ? 10 + pl.thr * 70 : 0) * dt;
     }
     if (flyP) {
       fhud.hidden = false; planeHint = Math.max(0, planeHint - dt);
       fhud.textContent = 'SPEED ' + Math.round(flyP.v * 3.6) + ' km/h   ALT ' + Math.max(0, Math.round(flyP.y - GEAR_H)) + ' m   THROTTLE ' + Math.round(flyP.thr * 100) + '%' + (planeHint > 0 ? (touchMode ? '\nStick: pitch + bank  ·  Jump: brake' : '\nW/S nose  A/D bank  ↑/↓ throttle  Space brake  E exit') : '');
+      if (flyP.kind === 'heli') fhud.textContent = 'SPEED ' + Math.round(Math.abs(flyP.v) * 3.6) + ' km/h   ALT ' + Math.max(0, Math.round(flyP.y - flyP.y0 - terrainH(flyP.x, flyP.z))) + ' m   CLIMB ' + Math.round(flyP.vy) + ' m/s';
     } else if (!fhud.hidden) fhud.hidden = true;
   }
 
@@ -5119,11 +5185,70 @@
     pTxt('First to 3 knockdowns wins. Pistol is lent to you.', PW / 2, 548, 10, C_MUT, 'center');
   }
   var banList = [], banReq = 0, banPage = 0;
+  var admTab = 0, admPk = 0, admN = 0, admPage = 0;
+  function admFront(d) { return { x: pos.x + Math.sin(yaw) * d, z: pos.z + Math.cos(yaw) * d }; }
+  function admRand(a) { return a[(Math.random() * a.length) | 0]; }
+  function admCap(list, kind) { // keep at most 8 admin-spawned craft of a kind
+    var mine = list.filter(function (p) { return p.adm && (p.kind || 'plane') === kind && p !== flyP; });
+    while (mine.length > 7) { var o = mine.shift(); world.remove(o.g); list.splice(list.indexOf(o), 1); }
+  }
+  function admSpawn(what) {
+    if (!adminOn) { toast('Admin mode is off'); return; }
+    if (inside) { toast('Go outside to spawn things'); return; }
+    var f = admFront(what === 'plane' ? 14 : what === 'heli' ? 9 : 6), gy = terrainH(f.x, f.z), fx = Math.sin(yaw), fz = Math.cos(yaw), i, p;
+    admN++;
+    if (what === 'npc' || what === 'npc5') {
+      var cnt = what === 'npc' ? 1 : 5;
+      for (i = 0; i < cnt; i++) { var ox = f.x + (Math.random() - 0.5) * (cnt > 1 ? 6 : 0), oz = f.z + (Math.random() - 0.5) * (cnt > 1 ? 6 : 0); npcMake(ox, oz, -fx, -fz, 1.2 + Math.random() * 0.9, (Math.random() * 1e9) | 0, 0.85 + Math.random() * 0.4); }
+      toast(cnt + ' pedestrian' + (cnt > 1 ? 's' : '') + ' spawned');
+    } else if (what === 'car') {
+      var ca = makeCar(f.x, f.z, yaw, admRand(CARCOL), 'adm' + Date.now() + '_' + admN); ca.pristine = false; ca.kd = 1; toast('Car spawned');
+    } else if (what === 'heli') {
+      p = makeHeli(50 + admN, f.x, f.z, true); p.id = 1000 + admN; p.adm = true; p.y = gy + 1.1; p.yaw = p.yaw0 = yaw; admCap(planes, 'heli'); toast('Helicopter spawned (E to get in)');
+    } else if (what === 'plane') {
+      p = makePlane(admN + (Math.random() * 6 | 0), f.x, f.z); p.id = 1000 + admN; p.adm = true; p.y = p.y0 = gy + GEAR_H; p.yaw = p.yaw0 = yaw; admCap(planes, 'plane'); toast('Plane spawned (E to get in)');
+    } else if (what === 'pkg') {
+      var it = SHOP[admPk % SHOP.length], cr = makeCrate(f.x, gy + 0.25, f.z, { id: it.id, name: it.name, qty: it.qty || 0 }); cr.landed = true; cr.beam.visible = true; toast('Package spawned: ' + it.name);
+    }
+    beep(520, 900);
+  }
   function appAdmin() {
     pHeader('Admin');
     if (!adminOn) { pTxt('Admin mode is off.', PW / 2, 220, 15, C_TXT, 'center', true); pTxt('Tap the ADMIN badge to turn it on.', PW / 2, 250, 12, C_MUT, 'center'); return; }
-    if (!net.on) { pTxt('Bans live on the online server.', PW / 2, 230, 14, C_TXT, 'center', true); return; }
-    var now = performance.now(), y, pages = Math.max(1, Math.ceil(banList.length / 5)); if (now - banReq > 2500) { banReq = now; netSend({ t: 'banList' }); }
+    ['SPAWN', 'PLAYERS', 'BANS'].forEach(function (t, k) { pBtn(22 + k * 105, 84, 100, 28, t, function () { admTab = k; }, { bg: admTab === k ? C_ACC : C_PANEL, fg: admTab === k ? '#04202a' : C_TXT, hov: '#2b3644', fs: 12, r: 9 }); });
+    var y, k2, bo = { bg: C_PANEL, fg: C_TXT, hov: '#2b3644', fs: 14, r: 10 };
+    if (admTab === 0) {
+      pTxt('Spawns about 6 m in front of you', 30, 134, 12, C_MUT, 'left', true);
+      [['Pedestrian', 'npc'], ['5 Pedestrians', 'npc5'], ['Car', 'car'], ['Helicopter', 'heli'], ['Plane', 'plane']].forEach(function (q, k) {
+        pBtn(22 + (k % 2) * 160, 148 + ((k / 2) | 0) * 52, 156, 44, q[0], function () { admSpawn(q[1]); }, bo);
+      });
+      var it = SHOP[admPk % SHOP.length];
+      pTxt('Package', 30, 330, 12, C_MUT, 'left', true);
+      pBtn(22, 340, 40, 36, '<', function () { admPk = (admPk + SHOP.length - 1) % SHOP.length; }, bo);
+      pTxt(it.name, PW / 2, 364, 15, C_TXT, 'center', true);
+      pBtn(PW - 62, 340, 40, 36, '>', function () { admPk = (admPk + 1) % SHOP.length; }, bo);
+      pBtn(22, 388, PW - 44, 44, 'Spawn package', function () { admSpawn('pkg'); }, { bg: C_ACC, fg: '#04202a', hov: '#7fe3ff', fs: 14, r: 10 });
+      pTxt('Walk up to a package to pick it up.', PW / 2, 548, 10, C_MUT, 'center');
+      return;
+    }
+    if (!net.on) { pTxt('This part needs the online server.', PW / 2, 240, 14, C_TXT, 'center', true); return; }
+    if (admTab === 1) {
+      var pl = []; net.players.forEach(function (rp, id) { if (rp.init) pl.push({ id: id, name: rp.name || 'Player' }); });
+      pl.sort(function (a, b) { return a.name < b.name ? -1 : 1; });
+      var pg = Math.max(1, Math.ceil(pl.length / 5)); if (admPage >= pg) admPage = pg - 1; if (admPage < 0) admPage = 0;
+      pTxt('Online players (' + pl.length + ')', 30, 134, 13, C_TXT, 'left', true);
+      if (!pl.length) pTxt('Nobody else is online.', PW / 2, 260, 13, C_MUT, 'center');
+      pl.slice(admPage * 5, admPage * 5 + 5).forEach(function (q, k) {
+        y = 148 + k * 52; rrect(22, y, PW - 44, 46, 10); phg.fillStyle = C_PANEL; phg.fill();
+        pTxt(q.name, 34, y + 28, 14, C_TXT, 'left', true);
+        pBtn(PW - 172, y + 9, 76, 28, 'GUEST', function () { netSend({ t: 'rename', to: q.id }); toast('Renaming ' + q.name + ' to a Guest name'); }, { bg: '#ffb84d', fg: '#2a1a00', hov: '#ffd08a', fs: 11, r: 8 });
+        pBtn(PW - 90, y + 9, 60, 28, 'BAN', function () { netSend({ t: 'ban', to: q.id }); toast('Banned ' + q.name); }, { bg: '#ff5d73', fg: '#fff', hov: '#ff8a9a', fs: 11, r: 8 });
+      });
+      if (pg > 1) { pBtn(22, 420, 40, 26, '<', function () { admPage = (admPage + pg - 1) % pg; }, bo); pBtn(PW - 62, 420, 40, 26, '>', function () { admPage = (admPage + 1) % pg; }, bo); }
+      pTxt('GUEST resets their name to GuestXXX.', PW / 2, 548, 10, C_MUT, 'center');
+      return;
+    }
+    var now = performance.now(), pages = Math.max(1, Math.ceil(banList.length / 5)); if (now - banReq > 2500) { banReq = now; netSend({ t: 'banList' }); }
     if (banPage >= pages) banPage = pages - 1; if (banPage < 0) banPage = 0;
     pTxt('Banned players (' + banList.length + ')', 30, 104, 14, C_TXT, 'left', true);
     if (!banList.length) pTxt('Nobody is banned.', PW / 2, 250, 13, C_MUT, 'center');
@@ -5158,7 +5283,7 @@
       phg.fillStyle = '#7d8793'; [480, 546, 612].forEach(function (hx) { phg.fillRect(hx, 12, 50, 40); });
     }
     cars.forEach(function (c) { if (c.dead) return; phg.fillStyle = c === driving ? '#ffd23f' : (c.ai && c.ai.cop ? '#4c8dff' : '#e6ebf1'); phg.save(); phg.translate(c.x, c.z); phg.rotate(-c.yaw); phg.fillRect(-1, -2.2, 2, 4.4); phg.restore(); });
-    planes.forEach(function (pl) { if (pl.dead) return; phg.save(); phg.translate(pl.x, pl.z); phg.rotate(Math.PI - pl.yaw); phg.scale(0.75, 0.75); planeIcon(phg, pl === flyP ? '#ffd23f' : '#ff7b54'); phg.restore(); });
+    planes.forEach(function (pl) { if (pl.dead) return; if (pl.kind === 'heli') { phg.save(); phg.translate(pl.x, pl.z); phg.fillStyle = pl === flyP ? '#ffd23f' : '#4fc3f7'; phg.beginPath(); phg.arc(0, 0, 7, 0, 6.283); phg.fill(); phg.fillStyle = '#111'; phg.font = '700 10px sans-serif'; phg.textAlign = 'center'; phg.textBaseline = 'middle'; phg.fillText('H', 0, 0.5); phg.restore(); return; } phg.save(); phg.translate(pl.x, pl.z); phg.rotate(Math.PI - pl.yaw); phg.scale(0.75, 0.75); planeIcon(phg, pl === flyP ? '#ffd23f' : '#ff7b54'); phg.restore(); });
     phg.restore();
     function gdot(wx, wz, col, label, sq) {
       var dx = wx - pos.x, dz = wz - pos.z, sx = (dx * yc - dz * ys) * K, sy = (dx * ys + dz * yc) * K, X = cx + sx, Y = cy + sy, inn = X > mx + 6 && X < mx + mw - 6 && Y > my + 6 && Y < my + mh - 6;
