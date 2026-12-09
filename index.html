@@ -2033,7 +2033,7 @@
     if (e.code === 'KeyT' || e.code === 'Enter') { if (!e.repeat && !phoneOpen) { e.preventDefault(); chatOpen(); return; } }
     if (e.code === 'KeyM' && !e.repeat) { voiceToggle(); return; }
     if (e.code === 'Space' || e.code.indexOf('Arrow') === 0) e.preventDefault();
-    if (e.code === 'KeyF' || e.code === 'KeyE') { if (!e.repeat) { if (quad) quadEnd('Landed'); else interact(); } }
+    if (e.code === 'KeyF' || e.code === 'KeyE') { if (!e.repeat) { if (fpvq) quadEnd('Landed'); else interact(); } }
     if (!e.repeat) {
       if (e.code === 'KeyP') togglePhone();
       else if (e.code === 'Escape' && phoneOpen) togglePhone(false);
@@ -3502,7 +3502,7 @@
     for (var i = tracers.length - 1; i >= 0; i--) { tracers[i].life -= dt; if (tracers[i].life <= 0) tracers.splice(i, 1); }
     quadCool -= dt;
     if (equip === 'g19' && (gunHeld || keys.KeyG) && !driving && !inside && !picking && !xrActive && !phoneOpen && gunCool <= 0) gunDesktop();
-    if (equip === 'fpv' && (gunHeld || keys.KeyG) && !quad && quadCool <= 0 && !driving && !inside && !flyP && !picking && !xrActive && !phoneOpen && mePerson.state === 'walk') quadLaunch();
+    if (equip === 'fpv' && (gunHeld || keys.KeyG) && !fpvq && quadCool <= 0 && !driving && !inside && !flyP && !picking && !xrActive && !phoneOpen && mePerson.state === 'walk') quadLaunch();
   }
 
   /* ================= multiplayer ================= */
@@ -3862,7 +3862,7 @@
     saveInv();
   }
   function setEquip(e) {
-    if (quad) return;
+    if (fpvq) return;
     if (e === 'ban') { if (!adminOn) { toast('Admin mode only'); return; } equip = 'g19'; banGun = true; gunHeld = false; updateToolHud(); toast('BAN GUN: shoot a player to ban them'); return; }
     banGun = false;
     if (e !== 'none' && !own[e] && !(duel && e === 'g19')) { toast('You do not own that. Order it on your phone (P)'); return; }
@@ -4840,7 +4840,7 @@
   }
 
   /* ================= FPV drone ================= */
-  var quad = null, quadCool = 0, quadAu = null, qs = { L: { x: 0, y: 0, id: null }, R: { x: 0, y: 0, id: null } };
+  var fpvq = null, quadCool = 0, quadAu = null, qs = { L: { x: 0, y: 0, id: null }, R: { x: 0, y: 0, id: null } };
   var qUI = $('quadui'), qkL = $('qkL'), qkR = $('qkR'), qEul = new THREE.Euler(0, 0, 0, 'YXZ');
   function qBindStick(zone, base, st) {
     function upd(e) { var r = base.getBoundingClientRect(), R = r.width / 2; st.x = Math.max(-1, Math.min(1, (e.clientX - (r.left + R)) / R)); st.y = Math.max(-1, Math.min(1, -(e.clientY - (r.top + R)) / R)); var m = Math.hypot(st.x, st.y); if (m > 1) { st.x /= m; st.y /= m; } }
@@ -4866,19 +4866,19 @@
     return out;
   }
   function quadLaunch() {
-    quad = { x: pos.x + Math.sin(yaw) * 1.2, z: pos.z + Math.cos(yaw) * 1.2, y: 0, yaw: yaw, vx: 0, vy: 0, vz: 0, pit: 0, rol: 0, bat: 150, hx: pos.x, hz: pos.z, dead: 0 };
-    quad.y = terrainH(quad.x, quad.z) + 0.25; qs.L.x = qs.L.y = qs.R.x = qs.R.y = 0;
+    fpvq = { x: pos.x + Math.sin(yaw) * 1.2, z: pos.z + Math.cos(yaw) * 1.2, y: 0, yaw: yaw, vx: 0, vy: 0, vz: 0, pit: 0, rol: 0, bat: 150, hx: pos.x, hz: pos.z, dead: 0 };
+    fpvq.y = terrainH(fpvq.x, fpvq.z) + 0.25; qs.L.x = qs.L.y = qs.R.x = qs.R.y = 0;
     qUI.hidden = false; fhud.hidden = false; visual.visible = false; quadSound(true); beep(600, 1200);
     toast('FPV drone armed. Right stick: throttle + yaw. Left stick: pitch + roll. E lands.');
   }
   function quadEnd(msg) {
-    if (!quad) return; quad = null; quadCool = 1; quadSound(false); qUI.hidden = true; fhud.hidden = true; visual.visible = true;
+    if (!fpvq) return; fpvq = null; quadCool = 1; quadSound(false); qUI.hidden = true; fhud.hidden = true; visual.visible = true;
     qs.L.id = qs.R.id = null; qs.L.x = qs.L.y = qs.R.x = qs.R.y = 0; setApply(); camera.up.set(0, 1, 0);
     if (msg) toast(msg);
   }
   function quadCrash() { shake = 1; beep(70, 300); quadEnd('Drone crashed! Hit G to launch it again.'); }
   function quadStep(dt) {
-    var q = quad; if (!q) return;
+    var q = fpvq; if (!q) return;
     if (mePerson.state !== 'walk' || xrActive) { quadEnd('Signal lost'); return; }
     dt = Math.min(dt, 0.05);
     var lx = qs.L.x + ((keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0)), ly = qs.L.y + ((keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0));
@@ -4911,7 +4911,7 @@
     fhud.textContent = 'BAT ' + fmtT(q.bat) + '   ALT ' + Math.max(0, Math.round(q.y - terrainH(q.x, q.z))) + ' m   SPD ' + Math.round(ysp * 3.6) + ' km/h   DIST ' + Math.round(hd) + ' m' + (q.bat < 20 ? '   LOW BATTERY' : '');
   }
   function quadCamera() {
-    var q = quad; if (!q) return;
+    var q = fpvq; if (!q) return;
     qEul.set(0.5 - q.pit, q.yaw + Math.PI, -q.rol, 'YXZ'); camera.quaternion.setFromEuler(qEul);
     camera.position.set(q.x, q.y + 0.06, q.z); camera.fov = 112; camera.updateProjectionMatrix(); camera.updateMatrixWorld(); sky.position.copy(camera.position);
   }
@@ -6056,7 +6056,7 @@
   var tmpV = new THREE.Vector3();
   function step(dt) {
     stepCars(dt);
-    if (quad) { quadStep(dt); return; }
+    if (fpvq) { quadStep(dt); return; }
     if (flyP) { planeStep(dt); return; }
     if (!driving && mePerson.state !== 'walk') { meRagStep(dt); return; }
     if (driving) { player.position.copy(pos); return; }
@@ -6284,7 +6284,7 @@
       updateCoins(now * 0.001);
       var sq = 80 / SHADOW, sx = Math.round(pos.x / sq) * sq, sz = Math.round(pos.z / sq) * sq;   // snap to shadow texels so edges don't shimmer
       sun.position.set(sx + sunOff.x, sunOff.y, sz + sunOff.z); sun.target.position.set(sx, 0, sz);
-      if (xrActive) vrPost(now); else { updateCamera(); if (quad) quadCamera(); else if (flyP) planeCamera(); else if (slice.on) sliceCamera(dt); }
+      if (xrActive) vrPost(now); else { updateCamera(); if (fpvq) quadCamera(); else if (flyP) planeCamera(); else if (slice.on) sliceCamera(dt); }
     }
     if (FX.on && !xrActive) { try { fxRender(now); } catch (e) { FX.on = false; fxLabel(); renderer.setRenderTarget(null); renderer.render(scene, camera); } } else renderer.render(scene, camera);
   }
