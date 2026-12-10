@@ -296,6 +296,15 @@ function onMsg(c, m) {
       send(t, { t: 'renamed', name: nn }); news(old + ' was renamed to ' + nn);
       break;
     }
+    case 'gift': {   // admins can hand out money
+      const t = clients.get(m.to | 0);
+      if (!c.admin || !t) break;
+      const amt = Math.max(1, Math.min(1000000000, m.amt | 0));
+      world.wallets[t.token] = (world.wallets[t.token] || 0) + amt; dirty = true;
+      send(t, { t: 'cash', v: world.wallets[t.token] }); send(t, { t: 'bountyNews', text: 'An admin gifted you $' + amt });
+      send(c, { t: 'bountyNews', text: 'Gifted $' + amt + ' to ' + t.name });
+      break;
+    }
     case 'banList': if (c.admin) send(c, { t: 'bans', list: banList() }); break;
     case 'unban': {
       if (!c.admin) break;
