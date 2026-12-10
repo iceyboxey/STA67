@@ -5529,7 +5529,7 @@ DRONE</div>
     pTxt('First to 3 knockdowns wins. Pistol is lent to you.', PW / 2, 548, 10, C_MUT, 'center');
   }
   var banList = [], banReq = 0, banPage = 0;
-  var admTab = 0, admPk = 0, admN = 0, admPage = 0;
+  var admTab = 0, admPk = 0, admN = 0, admPage = 0, admGi = 1, GIFTS = [1000, 10000, 100000, 1000000];
   function admFront(d) { return { x: pos.x + Math.sin(yaw) * d, z: pos.z + Math.cos(yaw) * d }; }
   function admRand(a) { return a[(Math.random() * a.length) | 0]; }
   function admCap(list, kind) { // keep at most 8 admin-spawned craft of a kind
@@ -5582,16 +5582,21 @@ DRONE</div>
       var pl = []; net.players.forEach(function (rp, id) { if (rp.init) pl.push({ id: id, name: rp.name || 'Player' }); });
       pl.sort(function (a, b) { return a.name < b.name ? -1 : 1; });
       var pg = Math.max(1, Math.ceil(pl.length / 5)); if (admPage >= pg) admPage = pg - 1; if (admPage < 0) admPage = 0;
-      pTxt('Online players (' + pl.length + ')', 30, 134, 13, C_TXT, 'left', true);
-      if (!pl.length) pTxt('Nobody else is online.', PW / 2, 260, 13, C_MUT, 'center');
+      pTxt('Online players (' + pl.length + ')', 30, 132, 13, C_TXT, 'left', true);
+      pTxt('Gift', 30, 160, 12, C_MUT, 'left', true);
+      pBtn(66, 146, 36, 28, '<', function () { admGi = (admGi + GIFTS.length - 1) % GIFTS.length; }, bo);
+      pTxt('$' + GIFTS[admGi].toLocaleString('en-US'), 184, 160, 15, '#7dffa0', 'center', true);
+      pBtn(266, 146, 36, 28, '>', function () { admGi = (admGi + 1) % GIFTS.length; }, bo);
+      if (!pl.length) pTxt('Nobody else is online.', PW / 2, 280, 13, C_MUT, 'center');
       pl.slice(admPage * 5, admPage * 5 + 5).forEach(function (q, k) {
-        y = 148 + k * 52; rrect(22, y, PW - 44, 46, 10); phg.fillStyle = C_PANEL; phg.fill();
-        pTxt(q.name, 34, y + 28, 14, C_TXT, 'left', true);
-        pBtn(PW - 172, y + 9, 76, 28, 'GUEST', function () { netSend({ t: 'rename', to: q.id }); toast('Renaming ' + q.name + ' to a Guest name'); }, { bg: '#ffb84d', fg: '#2a1a00', hov: '#ffd08a', fs: 11, r: 8 });
-        pBtn(PW - 90, y + 9, 60, 28, 'BAN', function () { netSend({ t: 'ban', to: q.id }); toast('Banned ' + q.name); }, { bg: '#ff5d73', fg: '#fff', hov: '#ff8a9a', fs: 11, r: 8 });
+        y = 184 + k * 48; rrect(22, y, PW - 44, 42, 10); phg.fillStyle = C_PANEL; phg.fill();
+        pTxt(q.name.slice(0, 11), 32, y + 22, 13, C_TXT, 'left', true);
+        pBtn(PW - 192, y + 7, 52, 28, 'GIFT', function () { netSend({ t: 'gift', to: q.id, amt: GIFTS[admGi] }); }, { bg: '#5fd37a', fg: '#04200c', hov: '#8cf0a4', fs: 11, r: 8 });
+        pBtn(PW - 136, y + 7, 56, 28, 'GUEST', function () { netSend({ t: 'rename', to: q.id }); toast('Renaming ' + q.name + ' to a Guest name'); }, { bg: '#ffb84d', fg: '#2a1a00', hov: '#ffd08a', fs: 10, r: 8 });
+        pBtn(PW - 76, y + 7, 46, 28, 'BAN', function () { netSend({ t: 'ban', to: q.id }); toast('Banned ' + q.name); }, { bg: '#ff5d73', fg: '#fff', hov: '#ff8a9a', fs: 11, r: 8 });
       });
-      if (pg > 1) { pBtn(22, 420, 40, 26, '<', function () { admPage = (admPage + pg - 1) % pg; }, bo); pBtn(PW - 62, 420, 40, 26, '>', function () { admPage = (admPage + 1) % pg; }, bo); }
-      pTxt('GUEST resets their name to GuestXXX.', PW / 2, 548, 10, C_MUT, 'center');
+      if (pg > 1) { pBtn(22, 436, 40, 26, '<', function () { admPage = (admPage + pg - 1) % pg; }, bo); pBtn(PW - 62, 436, 40, 26, '>', function () { admPage = (admPage + 1) % pg; }, bo); }
+      pTxt('GIFT sends them the amount. GUEST resets their name.', PW / 2, 548, 10, C_MUT, 'center');
       return;
     }
     var now = performance.now(), pages = Math.max(1, Math.ceil(banList.length / 5)); if (now - banReq > 2500) { banReq = now; netSend({ t: 'banList' }); }
