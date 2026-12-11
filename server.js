@@ -251,7 +251,7 @@ function onMsg(c, m) {
       send(c, { t: 'cash', v: world.wallets[c.token] || 0 }); break;
     }
     case 'restore': {   // a client that remembers more money than the (reset) server wallet gets it back
-      const v = Math.max(0, Math.min(5000000, m.v | 0));
+      const v = Math.max(0, Math.min(2000000000, Math.floor(Number(m.v) || 0)));   // was capped at 5M, which clawed back big gifts
       if ((world.wallets[c.token] || 0) < v) { world.wallets[c.token] = v; dirty = true; }
       send(c, { t: 'cash', v: world.wallets[c.token] }); break;
     }
