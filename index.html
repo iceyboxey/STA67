@@ -365,6 +365,7 @@ DRONE</div>
           <button class="tab on" data-tab="set" type="button">Settings</button>
           <button class="tab" data-tab="ctl" type="button">Controls</button>
           <button class="tab" data-tab="new" type="button">What&rsquo;s new</button>
+          <button class="tab" data-tab="acc" type="button">Accounts</button>
         </nav>
         <div class="tabbody" id="tab-set">
           <div class="srow"><label>Camera</label><button class="btn sm" id="camtoggle" type="button">Camera: Third person</button></div>
@@ -406,6 +407,19 @@ DRONE</div>
       <dt>PICK / ENTER / DRIVE</dt><dd>Appears at doors and cars</dd>
       <dt>Driving</dt><dd>Joystick steers and gives gas, BRAKE is the handbrake</dd>
     </dl>
+        </div>
+        <div class="tabbody" id="tab-acc" hidden>
+          <div class="srow"><label>Name</label><output id="acc-name" style="text-align:right"></output></div>
+          <div class="srow"><label>Money</label><output id="acc-cash" style="text-align:right"></output></div>
+          <div class="srow"><label>Items</label><output id="acc-items" style="text-align:right;max-width:60%"></output></div>
+          <div class="srow"><label>Ammo</label><output id="acc-ammo" style="text-align:right"></output></div>
+          <div class="srow"><label>Unlocked</label><output id="acc-unl" style="text-align:right"></output></div>
+          <div class="srow"><label>Export account</label><button class="btn sm" id="acc-exp" type="button">Export</button></div>
+          <div class="srow"><label>Import account</label><button class="btn sm" id="acc-imp" type="button">Import file</button></div>
+          <input type="file" id="acc-file" accept=".json,.sta67,application/json" hidden>
+          <textarea id="acc-text" rows="4" spellcheck="false" placeholder="Or paste an exported account here and press Import" style="width:100%;margin-top:8px;background:rgba(0,0,0,.35);color:#dfe6ea;border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:8px;font:12px ui-monospace,monospace;resize:vertical"></textarea>
+          <p id="acc-msg" style="margin:8px 4px 0;font:600 12px var(--font-mono);color:#ffd9cc"></p>
+          <p style="margin:8px 4px 0;font:12px/1.5 sans-serif;color:#9fb0ba">The file holds your name, money, items, ammo and unlocks. Importing it on another device replaces that device&rsquo;s account. Keep the file private: whoever has it can use your account.</p>
         </div>
         <div class="tabbody" id="tab-new" hidden>
           <ul class="news">
@@ -3735,8 +3749,8 @@ DRONE</div>
     unlocked.clear(); collected.clear();
     m.unlocked.forEach(function (k) { unlocked.add(k); unlocked.add(+k); });
     m.collected.forEach(function (k) { collected.add(k); });
-    cashTotal = m.cash | 0; if (adminOn) { adminBackup = cashTotal; cashTotal = 999999999999; }
-    if (savedCash > cashTotal) { cashTotal = savedCash; netSend({ t: 'restore', v: savedCash }); }   // server was reset: give back what this browser remembers
+    cashTotal = m.cash | 0; var srvCash = cashTotal; if (adminOn) { adminBackup = cashTotal; cashTotal = 999999999999; }
+    if (savedCash > srvCash) { if (adminOn) adminBackup = savedCash; else cashTotal = savedCash; netSend({ t: 'restore', v: savedCash }); }   // the server forgot (restart): give back what this browser remembers, admins too   // server was reset: give back what this browser remembers
     setCashUI();
     m.cars.forEach(function (c) { netCarSet(c.id, c.x, c.z, c.yaw, c.col, c.driver); });
     netPlayers(m.players || []);
@@ -3753,7 +3767,53 @@ DRONE</div>
   // money and items are kept in this browser too, so they survive refreshes and a server restart
   var lastSaveKey = '';
   function saveInv() { try { localStorage.setItem('sta67_inv', JSON.stringify({ own: own, parts: parts, stats: stats, sigma: sigma, sm: sigmaMul, cash: realCash(), eq: equip, fit: outfit })); } catch (e) {} }
-  function autoSave() { var k = cashTotal + '|' + equip + '|' + JSON.stringify(own) + JSON.stringify(parts) + stats.cuts + sigma; if (k !== lastSaveKey) { lastSaveKey = k; saveInv(); } }
+
+  /* ---- accounts: export / import ---- */
+  (function () {
+    var elE = $('acc-exp'), elI = $('acc-imp'), elF = $('acc-file'), elT = $('acc-text'), elM = $('acc-msg'), armed = false;
+    function msg(t, bad) { elM.textContent = t; elM.style.color = bad ? '#ff9aa8' : '#9dffb0'; }
+    function snap() {
+      return { format: 'sta67-account', v: 1, exported: new Date().toISOString(), name: netName, token: netToken, cash: realCash(), own: own, ammo: { c4: stats.c4 | 0, rpg: stats.rk | 0 }, parts: parts, stats: stats, sigma: sigma, sm: sigmaMul, outfit: outfit, equip: equip === 'none' ? 'none' : (own[equip] ? equip : 'none'), seed: SEED, unlocked: Array.from(unlocked), collected: Array.from(collected), settings: SET };
+    }
+    function refresh() {
+      var a = snap(), names = SHOP.filter(function (it) { return a.own[it.id]; }).map(function (it) { return it.name; });
+      $('acc-name').textContent = a.name; $('acc-cash').textContent = '$' + Math.round(a.cash).toLocaleString('en-US');
+      $('acc-items').textContent = names.length ? names.join(', ') : 'none'; $('acc-ammo').textContent = a.ammo.c4 + ' C4, ' + a.ammo.rpg + ' rockets'; $('acc-unl').textContent = a.unlocked.length + ' houses';
+    }
+    window.__accRefresh = refresh;
+    Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (t) { t.addEventListener('click', function () { if (t.getAttribute('data-tab') === 'acc') refresh(); }); });
+    elE.addEventListener('click', function () {
+      try { saveInv(); } catch (e) {}
+      var txt = JSON.stringify(snap(), null, 1); elT.value = txt; refresh();
+      try {
+        var blob = new Blob([txt], { type: 'application/json' }), url = URL.createObjectURL(blob), a = document.createElement('a');
+        a.href = url; a.download = 'sta67-account-' + String(netName).replace(/[^\w-]+/g, '_') + '.json'; document.body.appendChild(a); a.click(); setTimeout(function () { try { document.body.removeChild(a); URL.revokeObjectURL(url); } catch (e) {} }, 500);
+        msg('Exported. If no file downloaded, copy the text below instead.');
+      } catch (e) { msg('Copy the text below to save your account.'); }
+    });
+    function doImport(txt) {
+      var d; try { d = JSON.parse(txt); } catch (e) { msg('That is not a valid account file.', true); armed = false; elI.textContent = 'Import file'; return; }
+      if (!d || d.format !== 'sta67-account' || typeof d.token !== 'string' || d.token.length < 6) { msg('That file is not an STA 67 account.', true); armed = false; elI.textContent = 'Import file'; return; }
+      if (!armed) { armed = true; elI.textContent = 'Click again to confirm'; msg('This replaces the account on this device with ' + String(d.name || 'that account') + ' ($' + Math.round(d.cash | 0).toLocaleString('en-US') + ').'); return; }
+      try {
+        var own2 = d.own && typeof d.own === 'object' ? d.own : {}, st = d.stats && typeof d.stats === 'object' ? d.stats : {};
+        st.c4 = (d.ammo && d.ammo.c4) | 0 || st.c4 | 0; st.rk = (d.ammo && d.ammo.rpg) | 0 || st.rk | 0;
+        localStorage.setItem('sta67_name', String(d.name || 'Guest').slice(0, 16)); localStorage.setItem('sta67_token', d.token.slice(0, 40));
+        localStorage.setItem('sta67_inv', JSON.stringify({ own: own2, parts: d.parts || {}, stats: st, sigma: d.sigma | 0, sm: d.sm || 1, cash: Math.max(0, Math.floor(Number(d.cash) || 0)), eq: d.equip || 'none', fit: d.outfit || undefined }));
+        localStorage.setItem('sta67_save', JSON.stringify({ seed: d.seed | 0, unlocked: d.unlocked || [], collected: d.collected || [], cash: Math.max(0, Math.floor(Number(d.cash) || 0)) }));
+        if (d.settings && typeof d.settings === 'object') localStorage.setItem('sta67set', JSON.stringify(d.settings));
+        msg('Account imported. Reloading...'); setTimeout(function () { location.reload(); }, 600);
+      } catch (e) { msg('Could not save the account in this browser.', true); }
+    }
+    elI.addEventListener('click', function () { var t = elT.value.trim(); if (t) doImport(t); else elF.click(); });
+    elF.addEventListener('change', function () {
+      var f = elF.files && elF.files[0]; if (!f) return; var r = new FileReader();
+      r.onload = function () { elT.value = String(r.result || ''); armed = false; doImport(elT.value); }; r.onerror = function () { msg('Could not read that file.', true); }; r.readAsText(f); elF.value = '';
+    });
+    elT.addEventListener('input', function () { armed = false; elI.textContent = 'Import file'; });
+    elT.addEventListener('keydown', function (e) { e.stopPropagation(); });
+  })();
+  function autoSave() { var k = realCash() + '|' + equip + '|' + JSON.stringify(own) + JSON.stringify(parts) + stats.cuts + sigma; if (k !== lastSaveKey) { lastSaveKey = k; saveInv(); } }
   window.addEventListener('pagehide', function () { if (playing) saveInv(); });
   document.addEventListener('visibilitychange', function () { if (document.hidden && playing) saveInv(); });
   var ADMIN_URL = false, adminOn = false, adminBackup = 0, banGun = false;
